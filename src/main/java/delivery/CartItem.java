@@ -15,6 +15,10 @@ public class CartItem {
         return DeliveryData.dishNames[dishIndex];
     }
 
+    public String restaurantName(){
+        return DeliveryData.restaurantNames[dishIndex];
+    } 
+
     public void add(int count){
         this.quantity += count;
     }
