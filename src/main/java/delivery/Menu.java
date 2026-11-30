@@ -11,12 +11,33 @@ public class Menu {
     /**
      * Индекс первого блюда с таким названием или -1, если такого нет.
      */
+    public static void increasePrice(Dish dish, int amount) {
+        if (dish != null) {
+            dish.price += amount;
+        }
+    }
+    
+    public static Dish[] loadDishes() {
+        int n = DeliveryData.dishNames.length;
+        Dish[] dishes = new Dish[n];
+        for (int i = 0; i < n; i++) {
+            dishes[i] = new Dish(
+                DeliveryData.dishNames[i],
+                DeliveryData.dishPrices[i],
+                DeliveryData.dishRestaurant[i],
+                DeliveryData.dishCategory[i],
+                DeliveryData.dishCookMinutes[i]
+            );
+        }
+        return dishes;
+    }
+
     public static int findDish(String name) {
         
         if(name == null){
             return -1;
         }
-    for (int i = 0; i < DeliveryData.dishNames.length - 1; i++) {
+    for (int i = 0; i < DeliveryData.dishNames.length; i++) {
         if (name.equals(DeliveryData.dishNames[i])) {
             return i;
         }
@@ -25,6 +46,17 @@ public class Menu {
     return -1;
 }
     
+public static int findDish(Dish[] menu, String name) {
+        if (menu == null || name == null) {
+            return -1;
+        }
+        for (int i = 0; i < menu.length; i++) {
+            if (menu[i] != null && name.equals(menu[i].name)) {
+                return i;
+            }
+        }
+        return -1;
+    }
 
 
 
@@ -43,7 +75,20 @@ public class Menu {
         }
         return cheapestIndex;
     }
-
+public static int cheapestInRestaurant(Dish[] menu, int restaurantId) {
+        if (menu == null) {
+            return -1;
+        }
+        int cheapestIndex = -1;
+        for (int i = 0; i < menu.length; i++) {
+            if (menu[i] != null && menu[i].restaurantId == restaurantId) {
+                if (cheapestIndex == -1 || menu[i].isCheaperThan(menu[cheapestIndex])) {
+                    cheapestIndex = i;
+                }
+            }
+        }
+        return cheapestIndex;
+    }
     /** Сколько блюд стоят от min до max копеек включительно. */
     public static int countInPriceRange(int min, int max) {
         int count = 0;
@@ -173,7 +218,43 @@ public class Menu {
         Dish mors = new Dish("Морс клюквенный",9000,0,3,2);
         Check.eq("mors.isCheaperThan(borsch)",mors.isCheaperThan(borsch),true);
         Check.eq("borsch.isCheaperThan(mors)",borsch.isCheaperThan(mors),false);
-        Check.eq("borsch.isCheaperThan(borsch)",borsch.isCheaperThan(borsch),false);        
+        Check.eq("borsch.isCheaperThan(borsch)",borsch.isCheaperThan(borsch),false);  
+        System.out.println("---Методы класса---");
+        Check.eq("морс - напиток", new Dish("Морс клюквенный",9000,0,3,2).isDrink(),true);      
+        Check.eq("борщ - не напиток", new Dish("Борщ", 31000,0,1,10).isDrink(),false);
+        borsch.discount(10);
+        Check.eq("после borsch.discount(10): borsch.price",borsch.price,27900);
+        System.out.println("---Функции---");
+        Dish[] menu = loadDishes();
+        Check.eq("menu.length", menu.length, 19);
+        Check.eq("menu[3].name", menu[3].name, "Морс клюквенный");
+        Check.eq("findDish(menu, \"Борщ\")", findDish(menu, "Борщ"), 2);
+        Check.eq("findDish(menu, null)", findDish(menu, null), -1);
+        Check.eq("cheapestInRestaurant(menu, 0)", cheapestInRestaurant(menu, 0), 3);
+        Check.eq("cheapestInRestaurant(menu, 9)", cheapestInRestaurant(menu, 9), -1);
+                System.out.println("--- Практикум по объектам ---");
+        
+        // 1. Создать блюдо А и переменную Б, присвоить А в Б, изменить поле через Б
+        Dish A = new Dish("Борщ", 31000, 0, 1, 10);
+        Dish B = A;
+        B.discount(10); // меняем поле через Б
+        System.out.println("Цена А после изменения через Б: " + A.price); // Увидим измененную цену
+
+        // 2. Создать блюдо В с теми же данными, вывести А == В и А == Б
+        Dish V = new Dish("Борщ", 31000, 0, 1, 10);
+        System.out.println("A == V: " + (A == V)); // false (разные объекты в памяти)
+        System.out.println("A == B: " + (A == B)); // true (одна и та же ссылка)
+
+        // 3. Массив блюд М на 3 ячейки, запись только в первую
+        Dish[] M = new Dish[3];
+        M[0] = A;
+        System.out.println("Поле name первой ячейки M[0]: " + M[0].name);
+        System.out.println("Вторая ячейка M[1] целиком: " + M[1]); // Выведет null
+
+        // 4. Вызов функции увеличения цены
+        increasePrice(A, 5000);
+        System.out.println("Цена А после increasePrice: " + A.price);
+
 
     }
 }
