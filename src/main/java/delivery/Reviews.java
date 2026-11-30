@@ -6,7 +6,27 @@ import java.util.Arrays;
  * Модуль 8. ОТЗЫВЫ И РЕЙТИНГ.
  */
 public class Reviews {
-    // public static Review[] loadReviews() 
+    public static Review[] loadReviews() {
+        Review[] reviews;
+        reviews = new Review[DeliveryData.reviewRestaurant.length];
+
+        for (int i=0;i<reviews.length; i++) {
+            Review review1 = new Review(DeliveryData.reviewRestaurant[i],DeliveryData.reviewStars[i]);
+            reviews[i] = review1;
+        }
+        return reviews;
+    }
+    public static int countPositive(Review[] reviews,int restaurantId) {
+        int count = 0;
+        for (int i = 0; i<reviews.length;i++) {
+            if (reviews[i].restaurantId == restaurantId) {
+                if (reviews[i].isPositive()) {
+                count +=1;
+                }
+            }
+        }
+        return count;
+    }
 
 
 
@@ -21,17 +41,20 @@ public class Reviews {
         }
         return count == 0 ? 0 : (double) sum / count;
     }
-    // public static double averageRating(Review[] reviews,int restaurantId) {
-    //     int sum = 0, count = 0;
-    //     for (int i = 0; i < reviews.length; i++) {
-    //         if (reviews[i].restaurantId ) {
+    public static double averageRating(Review[] reviews,int restaurantId) {
+        int sum = 0, count = 0;
+        for (int i = 0; i < reviews.length; i++) {
+            if (reviews[i].restaurantId == restaurantId) {
+                sum += reviews[i].stars;
+                count ++;
 
-    //         }
+            }
 
-    //     }
+        }
+        return count == 0 ? 0 : (double) sum / count;
 
         
-    // }
+    }
 
     /** Сколько у ресторана отзывов с оценкой stars. */
     public static int countByStars(int restaurantId, int stars) {
@@ -147,6 +170,19 @@ public class Reviews {
         Review a = new Review(2,5);
         Check.eq("a.sameRestaurant(new Review(2,1))",a.sameRestaurant(new Review(2, 1)),true);
         Check.eq("a.sameRestaurant(new Review(3,5))",a.sameRestaurant(new Review(3, 5)),false);
+        System.out.println("--Функции--");
+        Review[] reviews = loadReviews();
+        Check.eq("reviews.length",reviews.length,20);
+        Check.eq("reviews[0].isPositive()",reviews[0].isPositive(),true);
+        Check.eq("reviews[10].isNegative()",reviews[10].isNegative(),true);
+        Check.eq("averageRating(reviews,0)",averageRating(reviews,0),4.4);
+        Check.eq("averageRating(reviews,3)",averageRating(reviews,3),3.5);
+        Check.eq("averageRating(reviews,9)",averageRating(reviews,9),0.0);
+        Check.eq("countPositive(reviews,1)",countPositive(reviews,1),5);
+
+
+
+
 
 
 
