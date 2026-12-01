@@ -107,6 +107,7 @@ public class Reviews {
         
     }
 
+
    public static double medianRating(int[] stars) {
         int[] sorted=Arrays.copyOf(stars,stars.length);
 
@@ -179,6 +180,28 @@ public class Reviews {
         Check.eq("averageRating(reviews,3)",averageRating(reviews,3),3.5);
         Check.eq("averageRating(reviews,9)",averageRating(reviews,9),0.0);
         Check.eq("countPositive(reviews,1)",countPositive(reviews,1),5);
+        // for (int seed = 0;seed < 100;seed++) {
+        //     int[] data = BigData.randomArray(1000 + seed % 2,1,6, seed);
+        //     if (medianRating(data) == medianRatingFast(data)) {
+        //         System.out.println("FAIL");
+        //         System.out.println(seed);
+
+                
+        //     }
+
+        // }
+        System.out.println("--- Проект:рейтинг ресторана---");
+        Restaurant[] rests = Restaurant.loadAll();
+        Review[] all = loadReviews();
+        Check.eq("rests[2].rating(all)",rests[2].rating(all),4.0);
+        Check.eq("rests[2].reviewsCount(all)",rests[2].reviewsCount(all),4);
+        Check.eq("rests[0].rating(all)",rests[0].rating(all),4.4);
+        Check.eq("rests[0].reviewsCount(all)",rests[0].reviewsCount(all),5);
+        Check.eq("нет отзывов:rating",rests[2].rating(new Review[0]),0.0);
+        Check.eq("нет отзывов:reviewsCount",rests[2].reviewsCount(new Review[0]),0);
+
+
+
 
 
 
