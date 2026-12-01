@@ -139,7 +139,17 @@ public class Analytics {
         }
         return sum;
     }
-
+    static OrderRecord[] addOrder (OrderRecord[] orders,OrderRecord r){
+        OrderRecord[] blank = new OrderRecord[orders.length+1];
+        for (int i = 0; i< blank.length-1;i++){
+            blank[i]= orders[i];
+        }
+        blank[blank.length-1]=r;
+        return blank;
+    }
+    static int revenueByRertaurant(OrderRecord[] orders, int restaurantId){
+        return orders[restaurantId].total;
+    }
     public static void main(String[] args) {
 
         Check.eq("totalRevenue()", totalRevenue(), 1482000);
@@ -179,6 +189,6 @@ public class Analytics {
         Check.eq("new OrderRecord(22,...).isEvening()", new OrderRecord(22,71000,10,0).isEvening(), true);
         Check.eq("new OrderRecord(23,...).isEvening()", new OrderRecord(23,62000,11,2).isEvening(), false);
         Check.eq("new OrderRecord(12,...).isEvening()", new OrderRecord(12,65000,0,0).isEvening(), false);
-
+        System.out.println("---Проект: новый заказ ---");
     }
 }
