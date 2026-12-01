@@ -139,6 +139,25 @@ public class Analytics {
         }
         return sum;
     }
+    public static OrderRecord[] loadOrders(){
+        OrderRecord[] meow = new OrderRecord[DeliveryData.orderHour.length];
+        for (int i=0; i<meow.length;i++){
+            int hour= DeliveryData.orderHour[i];
+            int order=DeliveryData.orderTotal[i];
+            int client= DeliveryData.orderClient[i];
+            int restaurant =DeliveryData.orderRestaurant[i];
+            meow[i]= new OrderRecord(hour,order,client,restaurant);
+        }
+        return meow;
+    }
+    public static int totalRevenue(OrderRecord[] orders){
+        int sum = 0;
+        for (OrderRecord i:orders){
+            sum+=i.total;
+        }
+        return sum;
+    }
+
     static OrderRecord[] addOrder (OrderRecord[] orders,OrderRecord r){
         OrderRecord[] blank = new OrderRecord[orders.length+1];
         for (int i = 0; i< blank.length-1;i++){
@@ -148,7 +167,13 @@ public class Analytics {
         return blank;
     }
     static int revenueByRertaurant(OrderRecord[] orders, int restaurantId){
-        return orders[restaurantId].total;
+        int nasummiroval= 0;
+        for (int i =0;i< orders.length;i++){
+            if (orders[i].restaurantId == restaurantId){
+                nasummiroval+=orders[i].total;
+            }
+        }
+        return nasummiroval;
     }
     public static void main(String[] args) {
 
@@ -190,5 +215,20 @@ public class Analytics {
         Check.eq("new OrderRecord(23,...).isEvening()", new OrderRecord(23,62000,11,2).isEvening(), false);
         Check.eq("new OrderRecord(12,...).isEvening()", new OrderRecord(12,65000,0,0).isEvening(), false);
         System.out.println("---Проект: новый заказ ---");
+        OrderRecord[] day = loadOrders();
+        OrderRecord fromScenario = new OrderRecord(21,132500,5,2);
+        OrderRecord[] day2 = addOrder(day,fromScenario);
+        Check.eq("длина было", day.length,20);
+        Check.eq("длина стало", day2.length,21);
+        Check.eq("последний - новый заказ", day2[20]== fromScenario,true);
+        Check.eq("выручка стало", totalRevenue(day2),1614500);
+        Check.eq("пиццерия было",revenueByRertaurant(day,2),539000);
+        Check.eq("пиццерия стало",revenueByRertaurant(day2,2),671500);
+        Check.eq("как старая функция",revenueByRertaurant(day,2),revenueByRestaurant(2));
+        Check.eq("в пустой массив",addOrder(new OrderRecord[0],fromScenario).length,1);
+
+
+
+
     }
 }
