@@ -262,5 +262,28 @@ public class Cart {
         addOne(o);
         System.out.println("4) itema.quantity после addOne: " + o.quantity);
 
+
+        System.out.println("--- Проект: ShoppingCart ---");
+        Restaurant pizza = Restaurant.loadAll()[2];
+        ShoppingCart sc = new ShoppingCart(pizza);
+        Check.eq("пустая: total()", sc.total(), 0);
+        Check.eq("пустая: isMinOrderReached()", sc.isMinOrderReached(), false);
+        Check.eq("пустая: cookTime()", sc.cookTime(), 0);
+        Check.eq("add(8, 1)", sc.add(8, 1), true);
+        Check.eq("add(10, 2)", sc.add(10, 2), true);
+        Check.eq("add(11, 1)", sc.add(11, 1), true);
+        Check.eq("позиций", sc.items.length, 3);
+        Check.eq("total()", sc.total(), 134000);
+        Check.eq("cookTime()", sc.cookTime(), 17);
+        Check.eq("isMinOrderReached()", sc.isMinOrderReached(), true);
+        Check.eq("Лимонад из кофейни: add(18, 1)", sc.add(18, 1), false);
+        Check.eq("ещё Тирамису: add(10, 1)", sc.add(10, 1), true);
+        Check.eq("позиций после ещё Тирамису", sc.items.length, 3);
+        Check.eq("total() после ещё Тирамису", sc.total(), 166000);
+        ShoppingCart one = new ShoppingCart(pizza);
+        one.add(10, 1);
+        Check.eq("одно Тирамису: isMinOrderReached()", one.isMinOrderReached(), false);
+        sc.print();
+
     }
 }

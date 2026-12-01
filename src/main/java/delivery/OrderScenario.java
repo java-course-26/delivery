@@ -16,11 +16,11 @@ public class OrderScenario {
                  + (pizza.isOpen(now) ? "открыт" : "закрыт"));
 
         // 2. В корзину: Маргарита, 2 Тирамису, Лимонад. Клиент видит, что в корзине.
-        int[] cart = {8, 10, 10, 11};
-        CartItem[] items = Cart.toItems(cart); 
-        ShoppingCart  shopping = new ShoppingCart(pizza, items);
-        
-        
+        ShoppingCart cart = new ShoppingCart(pizza);
+        cart.add(8, 1);
+        cart.add(10, 2);
+        cart.add(11, 1);
+        cart.print();
         //    ? Какой класс хранит корзину и что он получает при создании?
         //    ? Каким методом положить блюдо: что передаём — номер блюда или объект Dish, и
         //      количество?
@@ -31,6 +31,7 @@ public class OrderScenario {
         //    ? Какой класс хранит минимальный заказ и какой класс сравнивает с ним сумму?
         //    ? Минимальный заказ не набран — что происходит: только сообщение или заказ
         //      нельзя оформить?
+        System.out.println("Минимальный заказ набран: " + cart.isMinOrderReached());
 
         // 4. Промокод WELCOME10.
         //    ? Промокод в коде — объект (код, вид скидки, размер, минимальная сумма) или
