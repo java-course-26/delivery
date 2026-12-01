@@ -1,15 +1,15 @@
 package src.main.java.delivery;
 
+import java.util.concurrent.Callable;
+
 public class Courier {
     public String name;
-    public int x;
-    public int y;
+    public Point p;
     public boolean busy;
     public int currentOrders;
     public Courier(String name, int x, int y, boolean busy, int currentOrders){
         this.name = name;
-        this.x = x;
-        this.y = y;
+        this.p = new Point(x,y);
         this.busy = busy;
         this.currentOrders = currentOrders;
     }
@@ -28,5 +28,10 @@ public class Courier {
     public boolean busierThan(Courier other){
         if (currentOrders > other.currentOrders){return true;}
         return false;
+    }
+
+    int distanceTo(Point point){
+        Point myPoint = p;
+        return point.distanceTo(myPoint);
     }
 }
