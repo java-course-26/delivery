@@ -106,6 +106,33 @@ public class Reviews {
         return result;
         
     }
+    public static double medianRatingFast(int[] stars) {
+        int[] count = new int[6]; // используем индексы 1..5
+        for (int x : stars) {
+            count[x]++;
+        }
+        int n = stars.length;
+        int mid1 = (n - 1) / 2; // позиция первого центрального (0-based)
+        int mid2 = n / 2;       // позиция второго центрального
+
+        int current = 0;
+        int value1 = -1, value2 = -1;
+
+        for (int v = 1; v <= 5; v++) {
+            current += count[v];
+            if (value1 == -1 && current > mid1) value1 = v;
+            if (value2 == -1 && current > mid2) value2 = v;
+            if (value1 != -1 && value2 != -1) break;
+        }
+
+        return (value1 + value2) / 2.0;
+    }
+
+
+
+            
+            
+    
 
 
    public static double medianRating(int[] stars) {
@@ -180,6 +207,12 @@ public class Reviews {
         Check.eq("averageRating(reviews,3)",averageRating(reviews,3),3.5);
         Check.eq("averageRating(reviews,9)",averageRating(reviews,9),0.0);
         Check.eq("countPositive(reviews,1)",countPositive(reviews,1),5);
+        System.out.println("--- Пара 5---");
+        Check.eq("medianRatingFast({5,1,3})",medianRatingFast(new int[]{5,1,3}),3.0);
+        Check.eq("medianRatingFast({4,5})",medianRatingFast(new int[]{4,5}),4.5);
+        Check.eq("medianRatingFast({2,5,1,5})",medianRatingFast(new int[]{2,5,1,5}),3.5);
+        Check.eq("medianRatingFast(new int[]{})",medianRatingFast(new int[]{}),0.0);
+
         // for (int seed = 0;seed < 100;seed++) {
         //     int[] data = BigData.randomArray(1000 + seed % 2,1,6, seed);
         //     if (medianRating(data) == medianRatingFast(data)) {
