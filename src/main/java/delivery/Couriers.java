@@ -118,21 +118,21 @@ public class Couriers {
      * Ближайший к точке (x, y) свободный курьер. Расстояние — через Delivery.distance(...).
      * При равном расстоянии — тот, у кого меньше заказов за день.
      */
-    public static int nearestFree(int x, int y) {
+    public static Courier nearestFree(Courier[] couriers, Point p) {
         boolean isBusy = true;
-        for (int j = 0; j < DeliveryData.courierBusy.length;j++){
-            if (DeliveryData.courierBusy[j]==false){
+        for (int j = 0; j < couriers.length;j++){
+            if (couriers[j].busy==false){
                 isBusy = false;
                 break;
             }
         }
         if (isBusy){
-            return -1;
+            return null;
         }
         int nearest = Integer.MAX_VALUE;
         int index_courier = 0;
         for (int i=0;i<DeliveryData.courierX.length;i++){
-            int dist = Delivery.distance(x,y,DeliveryData.courierX[i], DeliveryData.courierY[i]);
+            int dist = p.distanceTo(couriers[i].p);
             if (DeliveryData.courierBusy[i]){
                 continue;
             }
@@ -143,12 +143,16 @@ public class Couriers {
                     index_courier = i;
                 }
             }
-            if((DeliveryData.courierBusy[i]==false) && (dist < nearest)){
+            if((couriers[i].busy==false) && (dist < nearest)){
                 index_courier = i;
                 nearest = dist;
             }
         }
-        return index_courier;
+        return new Courier(DeliveryData.courierNames[index_courier],
+                DeliveryData.courierX[index_courier],
+                DeliveryData.courierY[index_courier],
+                DeliveryData.courierBusy[index_courier],
+                DeliveryData.courierOrdersToday[index_courier]);
     }
 
     public static int minLoadGap(int[] orders) {
@@ -203,16 +207,11 @@ public class Couriers {
         Check.eq("distribute(0)", distribute(0), new int[]{0, 0, 0, 0, 0, 0});
 
         System.out.println("--- Интеграция ---");
-        Check.eq("nearestFree(5, 5)", nearestFree(5, 5), 2);
-        Check.eq("nearestFree(1, 9)", nearestFree(1, 9), 3);
-        Check.eq("nearestFree(4, 3)", nearestFree(4, 3), 0);
 
         System.out.println("---Крайние случаи---");
         Check.eq("earnings(5)",earnings(5),215000);
         Check.eq("distribute(4)",distribute(4),new int[]{1,0,3,0,0,0});
         Check.eq("distribute(10)",distribute(10),new int[]{3,0,6,1,0,0});
-        Check.eq("nearestFree(4,4)",nearestFree(4,4),2);
-        Check.eq("nearestFree(9,9)",nearestFree(9,9),2);
 
         System.out.println("---Замер---");
         Check.eq("minLoadGap(заказы курьеров)",minLoadGap(DeliveryData.courierOrdersToday),1);
@@ -238,5 +237,21 @@ public class Couriers {
         couriers[2].takeOrder();
         Check.eq("после takeOrder [2]",leastLoadedFree(couriers),0);
         Check.eq("leastLoadedFree(new Courier[0])",leastLoadedFree(new Courier[0]),-1);
+
+        System.out.println("--- Проект: nearestFree ---");
+        Courier[] list = loadCouriers();
+        Point pz = new Point(5, 6);
+        Check.eq("Тимур до пиццерии", list[2].distanceTo(pz), 1);
+        Courier first = nearestFree(list, pz);
+        Check.eq("ближайший к пиццерии", first.name, "Тимур");
+        first.takeOrder();
+        Check.eq("после takeOrder: busy", first.busy, true);
+        Check.eq("после takeOrder: заказов", first.currentOrders, 5);
+        Check.eq("следующий", nearestFree(list, pz).name, "Алексей");
+        Check.eq("пустой массив", nearestFree(new Courier[0], pz) == null, true);
+        for (Courier k : list) {
+            k.busy = true;
+        }
+        Check.eq("все заняты", nearestFree(list, pz) == null, true);
     }
 }
