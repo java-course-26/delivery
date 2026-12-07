@@ -89,6 +89,42 @@ public class Time {
 
         return formatTime(now + cooking + travelTime);
     }
+    public static WorkingHours[] loadHours() {
+        int count = DeliveryData.restaurantOpen.length;
+        WorkingHours[] hours = new WorkingHours[count];
+        for (int i = 0; i < count; i++) {
+            hours[i] = new WorkingHours(DeliveryData.restaurantOpen[i], DeliveryData.restaurantClose[i]);
+        }
+        return hours;
+    }
+
+    public static int countOpen(WorkingHours[] hours, int minute) {
+        int count = 0;
+        for (WorkingHours wh : hours) {
+            if (wh.isOpen(minute)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public static int minutesUntilOpen(WorkingHours hours, int minute) {
+        if (hours.isOpen(minute)) {
+            return 0;
+        }
+        if (minute < hours.open) {
+            return hours.open - minute;
+        } else {
+            return (1440 - minute) + hours.open;
+        }
+    }
+
+    public static void shiftOpenEarlier(WorkingHours wh, int shiftMinutes) {
+        wh.open = wh.open - shiftMinutes;
+        if (wh.open < 0) {
+            wh.open += 1440;
+        }
+    }
 
     public static void main(String[] args) {
         Check.eq("formatTime(545)", formatTime(545), "09:05");
@@ -131,5 +167,35 @@ public class Time {
         Check.eq("night.isNight()", night.isNight(), true);
         Check.eq("day.minutesOpen()", day.minutesOpen(), 720);
         Check.eq("night.minutesOpen()", night.minutesOpen(), 960);
+
+        System.out.println("--- Функции ---");
+        WorkingHours[] hours = loadHours();
+        Check.eq("hours.length", hours.length, 5);
+        Check.eq("hours[2].isOpen(1430)", hours[2].isOpen(1430), true);
+        Check.eq("countOpen(hours, 60)", countOpen(hours, 60), 2);
+        Check.eq("countOpen(hours, 720)", countOpen(hours, 720), 5);
+        Check.eq("minutesUntilOpen(hours[0], 540)", minutesUntilOpen(hours[0], 540), 60);
+        Check.eq("minutesUntilOpen(hours[0], 1380)", minutesUntilOpen(hours[0], 1380), 660);
+        Check.eq("minutesUntilOpen(hours[0], 720)", minutesUntilOpen(hours[0], 720), 0);
+
+        System.out.println("--- Объекты и ссылки ---");
+
+        WorkingHours refA = new WorkingHours(600, 1320);
+        WorkingHours refB = refA;
+        refB.close = 1200;
+        System.out.println("Шаг 1: Поле close у refA = " + refA.close);
+
+        WorkingHours refV = new WorkingHours(600, 1320);
+        System.out.println("Шаг 2: refA == refV — " + (refA == refV));
+        System.out.println("Шаг 2: refA == refB — " + (refA == refB));
+
+        WorkingHours[] arrayM = new WorkingHours[3];
+        arrayM[0] = refA;
+        System.out.println("Шаг 3: Поле close первой ячейки = " + arrayM[0].close);
+        System.out.println("Шаг 3: Вторая ячейка целиком = " + arrayM[1]);
+
+        System.out.println("Шаг 4: Было open у refA = " + refA.open);
+        shiftOpenEarlier(refA, 60);
+        System.out.println("Шаг 4: Стало open у refA = " + refA.open);
     }
 }
