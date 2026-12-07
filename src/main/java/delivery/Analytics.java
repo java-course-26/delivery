@@ -203,7 +203,7 @@ public class Analytics {
         blank[blank.length-1]=r;
         return blank;
     }
-    static int revenueByRertaurant(OrderRecord[] orders, int restaurantId){
+    static int revenueByRestaurant(OrderRecord[] orders, int restaurantId){
         int nasummiroval= 0;
         for (int i =0;i< orders.length;i++){
             if (orders[i].restaurantId == restaurantId){
@@ -280,9 +280,9 @@ public class Analytics {
         Check.eq("длина стало", day2.length,21);
         Check.eq("последний - новый заказ", day2[20]== fromScenario,true);
         Check.eq("выручка стало", totalRevenue(day2),1614500);
-        Check.eq("пиццерия было",revenueByRertaurant(day,2),539000);
-        Check.eq("пиццерия стало",revenueByRertaurant(day2,2),671500);
-        Check.eq("как старая функция",revenueByRertaurant(day,2),revenueByRestaurant(2));
+        Check.eq("пиццерия было",revenueByRestaurant(day,2),539000);
+        Check.eq("пиццерия стало",revenueByRestaurant(day2,2),671500);
+        Check.eq("как старая функция",revenueByRestaurant(day,2),revenueByRestaurant(2));
         Check.eq("в пустой массив",addOrder(new OrderRecord[0],fromScenario).length,1);
     }
 }

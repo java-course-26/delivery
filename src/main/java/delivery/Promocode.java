@@ -50,7 +50,7 @@ public class Promocode {
                 DeliveryData.promoMinTotal[i]);
     }
 
-    static void main(String[] args) {
+    public static void main(String[] args) {
         System.out.println("--- Проект: Promocode ---");
         Promocode w = Promocode.find("WELCOME10");
         Promocode p = Promocode.find("PIZZA300");
