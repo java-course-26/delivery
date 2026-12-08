@@ -6,6 +6,18 @@ import java.util.Arrays;
  * Модуль 8. ОТЗЫВЫ И РЕЙТИНГ.
  */
 public class Reviews {
+    static void bench() {
+        int[] sizes = {10,100,1000,10000,10000};
+        System.out.println("n\tмедленный\tбыстрый");
+        for (int n : sizes) {
+            int [] data = BigData.randomArray(n,1,6,42);
+            long slow = -1;
+            if (n<=10000) {ops = 0; medianRating(data); slow = ops;}
+            ops = 0;medianRatingFast(data);
+            System.out.println(n + "\t" + slow + "\t" + ops);
+        }
+    }
+    public static long ops = 0;
     public static Review[] loadReviews() {
         Review[] reviews;
         reviews = new Review[DeliveryData.reviewRestaurant.length];
@@ -117,6 +129,7 @@ public class Reviews {
         int value1 = -1, value2 = -1;
 
         for (int v = 1; v <= 5; v++) {
+            ops++;
             current += count[v];
             if (value1 == -1 && current > mid1) value1 = v;
             if (value2 == -1 && current > mid2) value2 = v;
@@ -145,6 +158,7 @@ public class Reviews {
         }
         for (int i = 0; i < count - 1; i++) {
             for (int j = 0; j < count - 1 - i; j++) {
+                ops++;
                 if (sorted[j] > sorted[j + 1]) {
                     int t = sorted[j];
                     sorted[j] = sorted[j + 1];
@@ -234,6 +248,7 @@ public class Reviews {
         Check.eq("rests[0].reviewsCount(all)",rests[0].reviewsCount(all),5);
         Check.eq("нет отзывов:rating",rests[2].rating(new Review[0]),0.0);
         Check.eq("нет отзывов:reviewsCount",rests[2].reviewsCount(new Review[0]),0);
+        bench();
 
 
 
