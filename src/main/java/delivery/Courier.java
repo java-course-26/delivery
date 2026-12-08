@@ -1,15 +1,17 @@
 package src.main.java.delivery;
 
-import java.util.concurrent.Callable;
-
 public class Courier {
     public String name;
-    public Point p;
+    public Point location;
     public boolean busy;
     public int currentOrders;
+
     public Courier(String name, int x, int y, boolean busy, int currentOrders){
+        if(name=="" || name == null || (x<0||x>10) || (y<0||y>10) || currentOrders<0){
+            throw new IllegalArgumentException("Некорректные агрументы");
+        }
         this.name = name;
-        this.p = new Point(x,y);
+        this.location = new Point(x,y);
         this.busy = busy;
         this.currentOrders = currentOrders;
     }
@@ -21,17 +23,18 @@ public class Courier {
     }
 
     public void takeOrder(){
+        if (busy){
+            throw new IllegalStateException("Курьер занят");
+        }
         busy = true;
         currentOrders++;
     }
 
     public boolean busierThan(Courier other){
-        if (currentOrders > other.currentOrders){return true;}
-        return false;
+        return (currentOrders > other.currentOrders) ? true : false;
     }
 
     int distanceTo(Point point){
-        Point myPoint = p;
-        return point.distanceTo(myPoint);
+        return point.distanceTo(location);
     }
 }

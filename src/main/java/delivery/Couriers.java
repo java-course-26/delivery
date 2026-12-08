@@ -49,24 +49,16 @@ public class Couriers {
         return figovyKurier;
     }
     public static int leastLoadedFree(Courier[] couriers) {
-        boolean flag = false;
-        for(Courier cour:couriers){
-            if (cour.busy==false){
-                flag = true;
-                break;
-            }
-        }
-        if (flag == false){
-            return -1;
-        }
+        
 
 
         int naimZakaz = Integer.MAX_VALUE;
         int figovyKurier = 0;
-        String name = "";
         for (int i=0;i<couriers.length;i++){
+            if (couriers[i].busy){
+                return -1;
+            }
             if ((couriers[i].busy==false) &&  (naimZakaz > couriers[i].currentOrders)){
-                name = couriers[i].name;
                 naimZakaz = couriers[i].currentOrders;
                 figovyKurier = i;
             }
@@ -131,13 +123,13 @@ public class Couriers {
         }
         int nearest = Integer.MAX_VALUE;
         int index_courier = 0;
-        for (int i=0;i<DeliveryData.courierX.length;i++){
-            int dist = p.distanceTo(couriers[i].p);
-            if (DeliveryData.courierBusy[i]){
+        for (int i=0;i<couriers.length;i++){
+            int dist = p.distanceTo(couriers[i].location);
+            if (couriers[i].busy){
                 continue;
             }
             if(dist == nearest){
-                if(DeliveryData.courierOrdersToday[index_courier] < DeliveryData.courierOrdersToday[i]){
+                if(couriers[index_courier].currentOrders < couriers[i].currentOrders){
                     continue;
                 }else{
                     index_courier = i;
@@ -148,11 +140,7 @@ public class Couriers {
                 nearest = dist;
             }
         }
-        return new Courier(DeliveryData.courierNames[index_courier],
-                DeliveryData.courierX[index_courier],
-                DeliveryData.courierY[index_courier],
-                DeliveryData.courierBusy[index_courier],
-                DeliveryData.courierOrdersToday[index_courier]);
+        return couriers[index_courier];
     }
 
     public static int minLoadGap(int[] orders) {
@@ -253,5 +241,16 @@ public class Couriers {
             k.busy = true;
         }
         Check.eq("все заняты", nearestFree(list, pz) == null, true);
+
+        Check.fails("takeOrder() занятому", () -> first.takeOrder());
+        System.out.println("--- Исключения ---");
+        Check.fails("Courier: пустое имя", () -> new Courier("", 1, 1, false, 0));
+        Check.fails("Courier: x = 11", () -> new Courier("Оля", 11, 1, false, 0));
+        Check.fails("Courier: заказов -1", () -> new Courier("Оля", 1, 1, false, -1));
+        try{
+            Courier olya = new Courier("Оля", 1, 1, false, -5);
+        }catch(IllegalArgumentException e){
+            System.out.println("Ошибка: " + e.getMessage());
+        }
     }
 }
