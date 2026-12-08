@@ -12,9 +12,6 @@ public class Delivery {
         return Math.abs(x1 - x2) + Math.abs(y1 - y2);
     }
 
-
-
-
     /**
      * Стоимость доставки в копейках по расстоянию:
      * до 3 км включительно — 9900; дальше +2000 за каждый км сверх трёх;
@@ -55,7 +52,6 @@ public class Delivery {
         }
         return false;
     }
-
     /**
      * Интеграция с другим модулем (Cart).
      * Полная стоимость доставки корзины из ресторана restaurantId в точку (x, y) в момент minute.
@@ -66,8 +62,6 @@ public class Delivery {
         if (Cart.cartTotal(cart) >= 150000){
             return 0;
         }
-
-
 
         int rx = DeliveryData.restaurantX[restaurantId];
         int ry = DeliveryData.restaurantY[restaurantId];
@@ -85,7 +79,7 @@ public class Delivery {
         int maxXY = 0;
         for (int i = 0; i < xs.length; i++) {
             for (int j = i + 1; j < xs.length; j++){
-                int dist = Math.abs(xs[i] - xs[j]) + Math.abs(ys[i] - ys[j]);
+                int dist = distance(xs[i], ys[i], xs[j], ys[j]);
                 if (dist > maxXY) {
                     maxXY = dist;
                 }
@@ -149,7 +143,7 @@ public class Delivery {
     }
 
     public static int nearestRestaurant(Point[] restaurants, Point p){
-        int minDist = 10000;
+        int minDist = Integer.MAX_VALUE;
         if (restaurants.length == 0){
             return -1;
         }
@@ -207,7 +201,7 @@ public class Delivery {
         System.out.println("--Пара 5--");
         Check.eq("maxDistanceFast(рестораны)", maxDistanceFast(DeliveryData.restaurantX, DeliveryData.restaurantY), 14);
         Check.eq("MaxDistanceFast({0, 3}, {0, 4})", maxDistanceFast(new int[] {0,3}, new int[] {0,4}), 7);
-        Check.eq("maxDistanceFast({5}, {5}", maxDistanceFast(new int[] {5}, new int[] {5}), 0);
+        Check.eq("maxDistanceFast({5}, {5})", maxDistanceFast(new int[] {5}, new int[] {5}), 0);
         Check.eq("maxDistanceFast({}, {})", maxDistanceFast(new int[] {}, new int[] {}), 0);
 
 
@@ -245,6 +239,8 @@ public class Delivery {
         Check.eq("nearestRestaurant(rs, new Point(7, 1))", nearestRestaurant(rs, new Point(7, 1)), 1);
         Check.eq("nearestRestaurant(rs, new Point(0, 9))", nearestRestaurant(rs, new Point(0, 9)), 3);
         Check.eq("nearestRestaurant(new Point[0], ...)", nearestRestaurant(new Point[0], new Point(0, 0)), -1);
+
+        System.out.println("--- Объекты и ссылки ---");
 
         Point A = new Point(2, 3);
         Point B = A;

@@ -13,10 +13,8 @@ public class Point {
     }
 
     public boolean sameAs(Point other){
-        if (x == other.x){
-            if (y == other.y){
-                return true;
-            }
+        if (x == other.x && y == other.y){
+            return true;
         }
         return false;
     }

@@ -1,7 +1,5 @@
 package src.main.java.delivery;
 
-import java.util.Arrays;
-
 public class ShoppingCart {
     Restaurant rest;
     CartItem[] items;
@@ -25,7 +23,7 @@ public class ShoppingCart {
         }
         for (int i = 0; i < items.length; i++){
             if (items[i].dishIndex == dishIndex){
-                items[i].quantity += count;
+                items[i].add(count);
                 return true;
             }
         }
@@ -61,7 +59,7 @@ public class ShoppingCart {
             int index = items[i].dishIndex;
             int quantity = items[i].quantity;
             int price = items[i].total();
-            System.out.println(DeliveryData.dishNames[index] + " x " + quantity + " = " + Menu.formatPrice(price));
+            System.out.println(items[i].name()+ " x " + quantity + " = " + Menu.formatPrice(price));
         }
         System.out.println("Сумма: " + Menu.formatPrice(total()));
     }
