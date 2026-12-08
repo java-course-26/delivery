@@ -21,7 +21,7 @@ public class Reviews {
         for (int i = 0; i<reviews.length;i++) {
             if (reviews[i].restaurantId == restaurantId) {
                 if (reviews[i].isPositive()) {
-                count +=1;
+                    count +=1;
                 }
             }
         }
@@ -47,13 +47,9 @@ public class Reviews {
             if (reviews[i].restaurantId == restaurantId) {
                 sum += reviews[i].stars;
                 count ++;
-
             }
-
         }
-        return count == 0 ? 0 : (double) sum / count;
-
-        
+        return count == 0 ? 0 : (double) sum / count;   
     }
 
     /** Сколько у ресторана отзывов с оценкой stars. */
@@ -75,10 +71,11 @@ public class Reviews {
         for (int r = 0; r < DeliveryData.restaurantNames.length; r++) {
             int count = 0;
             for (int i = 0; i < DeliveryData.reviewRestaurant.length; i++) {
-                if (DeliveryData.reviewRestaurant[i] == r) count++;
+                if (DeliveryData.reviewRestaurant[i] == r) count++;   
             }
-            if (count >= 3 && averageRating(r) > bestAvg) {
-                bestAvg = averageRating(r);
+            double c = averageRating(r);
+            if (count >= 3 && c > bestAvg) {
+                bestAvg = c;
                 best = r;
             }
         }
@@ -92,9 +89,7 @@ public class Reviews {
             if (DeliveryData.reviewRestaurant[i] == restaurantId) count++;
         }
         if (count == 0) return 0;
-
         int[] ratings = new int[count];  /**Создание нового массива */
-        
         int k = 0;
         for (int i = 0; i < DeliveryData.reviewRestaurant.length; i++) {
             if (DeliveryData.reviewRestaurant[i] == restaurantId) {
@@ -103,14 +98,17 @@ public class Reviews {
             }
         }
         double result = medianRating(ratings);
-        return result;
-        
+        return result;   
     }
     public static double medianRatingFast(int[] stars) {
         int[] count = new int[6]; // используем индексы 1..5
         for (int x : stars) {
+            if (x < 1 || x > 5) {
+                return 0.0; 
+            }
             count[x]++;
         }
+    
         int n = stars.length;
         int mid1 = (n - 1) / 2; // позиция первого центрального (0-based)
         int mid2 = n / 2;       // позиция второго центрального
@@ -123,6 +121,9 @@ public class Reviews {
             if (value1 == -1 && current > mid1) value1 = v;
             if (value2 == -1 && current > mid2) value2 = v;
             if (value1 != -1 && value2 != -1) break;
+        }
+        if (value1 == -1 || value2 == -1) {
+        return 0.0;
         }
 
         return (value1 + value2) / 2.0;
@@ -139,6 +140,9 @@ public class Reviews {
         int[] sorted=Arrays.copyOf(stars,stars.length);
 
         int count = sorted.length;
+        if (count ==0) {
+            return 0;
+        }
         for (int i = 0; i < count - 1; i++) {
             for (int j = 0; j < count - 1 - i; j++) {
                 if (sorted[j] > sorted[j + 1]) {
@@ -186,10 +190,10 @@ public class Reviews {
         Check.eq("medianRating({5,1,3})",medianRating(new int[]{5,1,3}),3.0);
         Check.eq("medianRating({4,5})",medianRating(new int[]{4,5}),4.5);
         Check.eq("medianRating({2,5,1,5})",medianRating(new int[]{2,5,1,5}),3.5);
-        Check.eq("medianRating({5,1,3})",medianRating(new int[]{5,1,3}),3.0);
+        Check.eq("medianRating(new int[]{})",medianRating(new int[]{}),0.0);
         Check.eq("new Review(0,5).is Positive()",new Review(0, 5).isPositive(),true);
         Check.eq("new Review(1,4).is Positive()",new Review(1, 4).isPositive(),true);
-        Check.eq("new Review(3,2).is Positive()",new Review(3, 3).isPositive(),false);
+        Check.eq("new Review(3,3).is Positive()",new Review(3, 3).isPositive(),false);
         Check.eq("new Review(3,2).is Positive()",new Review(3, 2).isPositive(),false);
         System.out.println("---Методы класса---");
         Check.eq("new Review(0,1).is Negative()",new Review(0, 1).isNegative(),true);
@@ -213,16 +217,14 @@ public class Reviews {
         Check.eq("medianRatingFast({2,5,1,5})",medianRatingFast(new int[]{2,5,1,5}),3.5);
         Check.eq("medianRatingFast(new int[]{})",medianRatingFast(new int[]{}),0.0);
 
-        // for (int seed = 0;seed < 100;seed++) {
-        //     int[] data = BigData.randomArray(1000 + seed % 2,1,6, seed);
-        //     if (medianRating(data) == medianRatingFast(data)) {
-        //         System.out.println("FAIL");
-        //         System.out.println(seed);
+        for (int seed = 0;seed < 100;seed++) {
+            int[] data = BigData.randomArray(1000 + seed % 2,1,6, seed);
+            if (medianRating(data) != medianRatingFast(data)) {
+                System.out.println("FAIL");
+                System.out.println(seed);
+            }
 
-                
-        //     }
-
-        // }
+        }
         System.out.println("--- Проект:рейтинг ресторана---");
         Restaurant[] rests = Restaurant.loadAll();
         Review[] all = loadReviews();
