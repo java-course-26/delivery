@@ -16,16 +16,14 @@ public class CartItem {
                 DeliveryData.dishCookMinutes[dishIndex]);
     }
     public int total(){
-        return DeliveryData.dishPrices[dishIndex] * quantity;
+        return this.dish.price * quantity;
     }
     public String name(){
-        return DeliveryData.dishNames[dishIndex];
+        return this.dish.name;
     }
-    public int time() {return DeliveryData.dishCookMinutes[dishIndex] * quantity;}
-
-    public int restaurantId(){
-        return DeliveryData.dishRestaurant[dishIndex];
-    } 
+    public int time(){
+        return dish.cookMinutes * quantity;
+    }
 
     public void add(int count){
         this.quantity += count;

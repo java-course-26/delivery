@@ -7,6 +7,9 @@ package src.main.java.delivery;
 public class Cart {
     /** Сумма корзины в копейках. Пустая корзина — 0. */
     public static int cartTotal(int[] cart) {
+        if (cart == null || cart.length == 0) {
+            return 0;
+        }
         int summa = 0;
         for(int dishIndex : cart){
             summa += DeliveryData.dishPrices[dishIndex];
@@ -24,6 +27,9 @@ public class Cart {
 
     /** Сколько раз блюдо dishIndex лежит в корзине. */
     public static int countOf(int[] cart, int dishIndex) {
+        if (cart == null || cart.length == 0) {
+            return 0;
+        }
         int count = 0;
         for (int i = 0; i < cart.length; i++) {
             if (cart[i] == dishIndex) {
@@ -216,51 +222,52 @@ public class Cart {
         if (seed == 100) {
             System.out.println("OK!");
         }
-    System.out.println("---Классы---");
-    CartItem a = new CartItem(0,2);
-    Check.eq("new CartItem(0,2).total()", a.total(),68000);
-    Check.eq("new CartItem(3,1).total()", new CartItem(3,1).total(),9000);
-    Check.eq("new CartItem(5, 0).total()", new CartItem(5,0).total(),0);
 
-    System.out.println("---Методы класса---");
-    CartItem c = new CartItem(3,1);
-    Check.eq("c.name()", c.name(),"Морс клюквенный");
-    c.add(2);
-    Check.eq("после c.add(2):c.quantity", c.quantity,3);
-    Check.eq("после c.add(2):c.total", c.total(),27000);
+        System.out.println("---Классы---");
+        CartItem a = new CartItem(0,2);
+        Check.eq("new CartItem(0,2).total()", a.total(),68000);
+        Check.eq("new CartItem(3,1).total()", new CartItem(3,1).total(),9000);
+        Check.eq("new CartItem(5, 0).total()", new CartItem(5,0).total(),0);
 
-    System.out.println("--- Функции ---");
-    CartItem[] items = toItems(new int[]{0, 0, 3});
-    Check.eq("toItems({0, 0, 3}).length", items.length, 2);
-    Check.eq("items[0].dishIndex", items[0].dishIndex, 0);
-    Check.eq("items[0].quantity", items[0].quantity, 2);
-    Check.eq("items[1].dishIndex", items[1].dishIndex, 3);
-    Check.eq("cartTotal(items)", cartTotal(items), 77000);
-    Check.eq("countOf(items, 0)", countOf(items, 0), 2);
-    Check.eq("countOf(items, 5)", countOf(items, 5), 0);
-    Check.eq("cartTotal(toItems({}))", cartTotal(toItems(new int[]{})), 0);
-    int[] cart = {2, 0, 2, 2};
-    Check.eq("toItems({2, 0, 2, 2}).length", toItems(cart).length, 2);
-    Check.eq("две версии cartTotal", cartTotal(toItems(cart)), cartTotal(cart));
+        System.out.println("---Методы класса---");
+        CartItem c = new CartItem(3,1);
+        Check.eq("c.name()", c.name(),"Морс клюквенный");
+        c.add(2);
+        Check.eq("после c.add(2):c.quantity", c.quantity,3);
+        Check.eq("после c.add(2):c.total", c.total(),27000);
 
-    System.out.println("--- Объекты и ссылки ---");
-    // 1
+        System.out.println("--- Функции ---");
+        CartItem[] items = toItems(new int[]{0, 0, 3});
+        Check.eq("toItems({0, 0, 3}).length", items.length, 2);
+        Check.eq("items[0].dishIndex", items[0].dishIndex, 0);
+        Check.eq("items[0].quantity", items[0].quantity, 2);
+        Check.eq("items[1].dishIndex", items[1].dishIndex, 3);
+        Check.eq("cartTotal(items)", cartTotal(items), 77000);
+        Check.eq("countOf(items, 0)", countOf(items, 0), 2);
+        Check.eq("countOf(items, 5)", countOf(items, 5), 0);
+        Check.eq("cartTotal(toItems({}))", cartTotal(toItems(new int[]{})), 0);
+        int[] cart = {2, 0, 2, 2};
+        Check.eq("toItems({2, 0, 2, 2}).length", toItems(cart).length, 2);
+        Check.eq("две версии cartTotal", cartTotal(toItems(cart)), cartTotal(cart));
+
+        System.out.println("--- Объекты и ссылки ---");
+        // 1
         CartItem o = new CartItem(3, 1);
         CartItem b = o;
         b.add(2);
         System.out.println("1)" + o.quantity);
-    // 2
+        // 2
         CartItem v = new CartItem(3, 1);
         System.out.println("2) o == v: " + (o == v));
         System.out.println("2) o == b: " + (o == b));
-    // 3
+        // 3
         CartItem[] m = new CartItem[3];
         m[0] = o;
         System.out.println("3) m[0].quantity: " + m[0].quantity);
         System.out.println("3) m[1]: " + m[1]);
-    // 4
+        // 4
         addOne(o);
-        System.out.println("4) itema.quantity после addOne: " + o.quantity);
+        System.out.println("4) item.quantity после addOne: " + o.quantity);
 
 
         System.out.println("--- Проект: ShoppingCart ---");
