@@ -6,6 +6,12 @@ public class CartItem {
     Dish dish;
 
     public CartItem(int dishIndex, int quantity){
+        if (dishIndex < 0 || dishIndex >= DeliveryData.dishNames.length) {
+            throw new IllegalArgumentException("Блюда с таким номером нет в меню: " + dishIndex);
+        }
+        if (quantity < 1) {
+            throw new IllegalArgumentException("Количество не может быть меньше 1, передано:  " + quantity);
+        }
         this.dishIndex = dishIndex;
         this.quantity = quantity;
         this.dish = new Dish(
@@ -16,18 +22,19 @@ public class CartItem {
                 DeliveryData.dishCookMinutes[dishIndex]);
     }
     public int total(){
-        return DeliveryData.dishPrices[dishIndex] * quantity;
+        return this.dish.price * quantity;
     }
     public String name(){
-        return DeliveryData.dishNames[dishIndex];
+        return this.dish.name;
     }
-    public int time() {return DeliveryData.dishCookMinutes[dishIndex] * quantity;}
-
-    public int restaurantId(){
-        return DeliveryData.dishRestaurant[dishIndex];
-    } 
+    public int time(){
+        return dish.cookMinutes * quantity;
+    }
 
     public void add(int count){
+        if (count < 1) {
+            throw new IllegalArgumentException("Добавляемое количество не может быть меньше 1, передано: " + count);
+        }
         this.quantity += count;
     }
 }
