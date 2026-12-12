@@ -12,12 +12,18 @@ public class Cart {
         }
         int summa = 0;
         for(int dishIndex : cart){
+            if (dishIndex < 0 || dishIndex >= DeliveryData.dishNames.length) {
+                throw new IllegalArgumentException("Блюда с таким номером нет в меню: " + dishIndex);
+            }
             summa += DeliveryData.dishPrices[dishIndex];
         }
         return summa;
     }
 
     public static int cartTotal(CartItem[] items) {
+        if (items == null || items.length == 0) {
+            return 0;
+        }
         int sum = 0;
         for (int i = 0; i < items.length; i++) {
             sum += items[i].total();
@@ -40,6 +46,9 @@ public class Cart {
     }
 
     public static int countOf(CartItem[] items, int dishIndex) {
+        if (items == null || items.length == 0) {
+            return 0;
+        }
         for (int i = 0; i < items.length; i++) {
             if (items[i].dishIndex == dishIndex) {
                 return items[i].quantity;
@@ -51,6 +60,9 @@ public class Cart {
 
     /** Сколько разных блюд в корзине: {0, 0, 3, 3, 2} → 3. */
     public static int distinctCount(int[] cart) {
+        if (cart == null || cart.length == 0) {
+            return 0;
+        }
         int uniqueCount = 0;
         for (int i = 0; i < cart.length; i++) {
             boolean alreadySeen = false;
@@ -67,7 +79,7 @@ public class Cart {
         return uniqueCount;
     }
     public static int distinctCountFast(int[] cart) {
-        if (cart.length == 0) {
+        if (cart == null || cart.length == 0) {
             return 0;
         }
         int maxDishIndex = 0;
@@ -120,7 +132,7 @@ public class Cart {
 
     /** Индекс самого дорогого блюда в корзине (именно индекс блюда, не позиция в корзине). */
     public static int mostExpensive(int[] cart) {
-        if (cart.length == 0) {
+        if (cart == null || cart.length == 0) {
             return -1;
         }
         int bestDish = cart[0];
@@ -139,6 +151,9 @@ public class Cart {
      * Используй Menu.findDish(...) из модуля напарника.
      */
     public static int cartTotalByNames(String[] names) {
+        if (names == null || names.length == 0) {
+            return 0;
+        }
         int totalSum = 0;
         for (String name : names) {
             int dishIndex = Menu.findDish(name);
@@ -149,6 +164,9 @@ public class Cart {
         return totalSum;
     }
     public static CartItem[] toItems(int[] cart){
+        if (cart == null || cart.length == 0) {
+            return new CartItem[0];
+        }
         CartItem[] items = new CartItem[cart.length];
         int size = 0;
         for (int dishIndex : cart) {
@@ -227,7 +245,6 @@ public class Cart {
         CartItem a = new CartItem(0,2);
         Check.eq("new CartItem(0,2).total()", a.total(),68000);
         Check.eq("new CartItem(3,1).total()", new CartItem(3,1).total(),9000);
-        Check.eq("new CartItem(5, 0).total()", new CartItem(5,0).total(),0);
 
         System.out.println("---Методы класса---");
         CartItem c = new CartItem(3,1);
@@ -291,6 +308,16 @@ public class Cart {
         one.add(10, 1);
         Check.eq("одно Тирамису: isMinOrderReached()", one.isMinOrderReached(), false);
         sc.print();
+        System.out.println("--- Исключения ---");
+        Check.fails("CartItem: количество 0", () -> new CartItem(5, 0));
+        Check.fails("CartItem: блюда 25 нет", () -> new CartItem(25, 1));
+        Check.fails("c.add(0)", () -> c.add(0));
+        Check.fails("cartTotal({0, 25})", () -> cartTotal(new int[]{0, 25}));
+        try {
+            new CartItem(3, -2);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
 
     }
 }
