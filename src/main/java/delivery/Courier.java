@@ -12,7 +12,7 @@ public class Courier {
         }
         this.name = name;
         this.location = new Point(x,y);
-        if(location.isInCity()){
+        if(!location.isInCity()){
             throw new IllegalArgumentException("Некорректные агрументы");
         }
         this.busy = busy;
