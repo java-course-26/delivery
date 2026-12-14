@@ -2,6 +2,7 @@ package src.main.java.delivery;
 
 public class Order {
     Restaurant restaurant;
+    int clientId;
     CartItem[] items;
     Point client;
     int time;
@@ -9,16 +10,10 @@ public class Order {
     Courier courier;
     public Order(Restaurant restaurant, CartItem[] items, Point client, int time){
         this.restaurant= restaurant;
+        this.clientId = clientId;
         this.items=items;
         this.client=client;
         this.time=time;
-    }
-    public int cartTotal(){
-        int sum =0;
-        for (int i=0; i< items.length;i++ ){
-            sum+=items[i].total();
-        }
-        return sum;
     }
     public int cookTime(){
         int max=0;
@@ -30,10 +25,10 @@ public class Order {
         return max;
     }
     public OrderRecord toRecord(int clientId){
-        OrderRecord narecordil = new OrderRecord(time,cartTotal(),0,0);
+        OrderRecord narecordil = new OrderRecord(time/60,Cart.cartTotal(items),clientId,0);
         //не нашел чтобы в классе до этого где то было присвоение айди клиента?
         for (int i=0;i<DeliveryData.restaurantNames.length;i++){
-            if (restaurant.equals(DeliveryData.restaurantNames[i])){
+            if (restaurant.name.equals(DeliveryData.restaurantNames[i])){
                 narecordil.restaurantId = i;
             }
         }

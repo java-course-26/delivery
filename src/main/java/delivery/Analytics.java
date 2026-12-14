@@ -21,12 +21,26 @@ public class Analytics {
 
     /** Средний чек в копейках (double). */
     public static double averageCheck() {
-        double srArif = totalRevenue()/DeliveryData.orderTotal.length;
+        double chillitel = totalRevenue();
+        double srArif = chillitel/DeliveryData.orderTotal.length;
         return srArif;
     }
     public static int[] countByHour() {
         int[] hourStat = new int[24];
         for (int i : DeliveryData.orderHour){
+            if (0>i && i>23){
+                throw new IllegalArgumentException("Неверный формат времени, получено:"+i);
+            }
+            hourStat[i]++;
+        }
+        return hourStat;
+    }
+    public static int[] countByHour(int[] mass) {
+        int[] hourStat = new int[24];
+        for (int i : mass){
+            if (0>i && i>23){
+                throw new IllegalArgumentException("Неверный формат времени, получено:"+i);
+            }
             hourStat[i]++;
         }
         return hourStat;
@@ -45,6 +59,9 @@ public class Analytics {
                 maxx = fph[i];
             }
         }
+        if (nuzhnHour == 1){
+            throw new IllegalArgumentException("Пустой массив");
+        }
         return nuzhnHour;
     }
 
@@ -61,7 +78,7 @@ public class Analytics {
     }
     /** Сколько клиентов сделали 2 и больше заказов за день. */
     public static int repeatClients() {
-        int[] zakazClients= new int[DeliveryData.orderClient.length];
+        int[] zakazClients= new int[maxFromArray(DeliveryData.orderClient)+1];
         for(int i=0;i<zakazClients.length;i++) {
             int g = DeliveryData.orderClient[i];
             zakazClients[g]++;
@@ -226,8 +243,16 @@ public class Analytics {
         Check.eq("пиццерия стало",revenueByRertaurant(day2,2),671500);
         Check.eq("как старая функция",revenueByRertaurant(day,2),revenueByRestaurant(2));
         Check.eq("в пустой массив",addOrder(new OrderRecord[0],fromScenario).length,1);
-
-
+        System.out.println("--- Исключения ---");
+        Check.fails("OrderRecord: час 24", () -> new OrderRecord(24, 76000, 1, 2));
+        Check.fails("OrderRecord: сумма 0", () -> new OrderRecord(19, 0, 1, 2));
+        Check.fails("OrderRecord: клиент -1", () -> new OrderRecord(19, 76000, -1, 2));
+        Check.fails("countByHour({25})", () -> countByHour(new int[]{25}));
+        try{
+            new OrderRecord (25,76000,1,2);
+        }catch(IllegalArgumentException e){
+            System.out.println(e.getMessage());
+        }
 
 
     }
