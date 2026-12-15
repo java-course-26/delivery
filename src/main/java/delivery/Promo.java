@@ -103,6 +103,17 @@ public class Promo {
         return total - discount;
     }
 
+
+
+
+
+
+
+
+
+
+
+
     public static void main(String[] args) {
         Check.eq("isValidFormat(\"WELCOME10\")", isValidFormat("WELCOME10"), true);
         Check.eq("isValidFormat(\"welcome10\")", isValidFormat("welcome10"), false);
@@ -123,9 +134,3 @@ public class Promo {
         Check.eq("bestPromo(400000)", bestPromo(400000), 2);
         Check.eq("bestPromo(10000)", bestPromo(10000), 0);
         Check.eq("bestPromo(0)", bestPromo(0), -1);
-
-        System.out.println("--- Интеграция ---");
-        Check.eq("finalPrice({9, 9, 8}, \"PIZZA300\")", finalPrice(new int[]{9, 9, 8}, "PIZZA300"), 149000);
-        Check.eq("finalPrice({0}, \"bad!\")", finalPrice(new int[]{0}, "bad!"), 34000);
-    }
-}

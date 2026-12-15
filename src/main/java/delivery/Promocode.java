@@ -8,10 +8,19 @@ public class Promocode {
 
     public Promocode(String code, int type, int value, int minTotal) {
         this.code = code;
+        if(!Promo.isValidFormat(code)){
+            throw new IllegalArgumentException("alblak");
+        }
         this.type = type;
+        if (type!=0 && type!=1)
         this.value = value;
+        if(value<=0)
+            if(type>100 && value<100)
         this.minTotal = minTotal;
+        if(minTotal<0);
+
     }
+
 
     public int discountFor(int total) {
         if (total <= 0 || total < minTotal) {
@@ -26,29 +35,27 @@ public class Promocode {
 
         return Math.min(discount, total);
     }
-    boolean appliesTo(int total){
-        if(total < minTotal){
-            return false;
-        }
-        return true;
+
+    boolean appliesTo(int total) {
+        return (total >= minTotal);
+
     }
-    static Promocode find(String code){
-        boolean flag = false;
-        int i =0;
-        while(i< DeliveryData.promoCodes.length){
-            if(DeliveryData.promoCodes[i].equals(code)){
-                flag = true;
-                break;
+
+    static Promocode find(String code) {
+        int i = 0;
+        while (i < DeliveryData.promoCodes.length) {
+            if (DeliveryData.promoCodes[i].equals(code)) {
+                return new Promocode(DeliveryData.promoCodes[i],
+                        DeliveryData.promoType[i], DeliveryData.promoValue[i],
+                        DeliveryData.promoMinTotal[i]);
+
             }
             i++;
         }
-        if (flag==false){
-            return null;
-        }
-        return new Promocode(DeliveryData.promoCodes[i],
-                DeliveryData.promoType[i],DeliveryData.promoValue[i],
-                DeliveryData.promoMinTotal[i]);
+
+        return null;
     }
+
 
     public static void main(String[] args) {
         System.out.println("--- Проект: Promocode ---");
@@ -62,6 +69,24 @@ public class Promocode {
         Check.eq("PIZZA300: discountFor(150000)", p.discountFor(150000), 30000);
         Check.eq("find(\"bad!\") == null", Promocode.find("bad!") == null, true);
         Check.eq("find(\"SALE2024\") == null", Promocode.find("SALE2024") == null, true);
+
+
+        System.out.println("--- Исключения ---");
+        Check.fails("Promocode: код bad!", () -> new Promocode("bad!", 0, 10, 0));
+        Check.fails("Promocode: тип 5", () -> new Promocode("CODE10", 5, 10, 0));
+        Check.fails("Promocode: 150%", () -> new Promocode("SALE150", 0, 150, 0));
+        Check.fails("Promocode: скидка 0", () -> new Promocode("ZERO10", 1, 0, 0));
+        Check.fails("Promocode: сумма -1", () -> new Promocode("CODE10", 1, 100, -1));
+        Check.fails("Promo.discountFor(9, 100000)", () -> Promo.discountFor(9, 100000));
     }
 }
+
+
+
+
+
+
+
+
+
 
