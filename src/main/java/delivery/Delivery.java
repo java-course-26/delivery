@@ -18,6 +18,9 @@ public class Delivery {
      * больше 10 км — не доставляем, вернуть -1.
      */
     public static int deliveryCost(int distance) {
+        if (distance < 0){
+            throw new IllegalArgumentException("Дистанция не может быть меньше нуля");
+        }
         if (distance <= 3){
             return 9900;
         }
@@ -33,6 +36,9 @@ public class Delivery {
      * Ночная надбавка: с 23:00 до 06:00 (minute >= 1380 или minute < 360) цена растёт на 30%.
      */
     public static int nightPrice(int cost, int minute) {
+        if (minute < 0){
+            throw new IllegalArgumentException("Время не может быть отрицательным");
+        }
         if (cost == -1){
             return -1;
         }
@@ -223,7 +229,6 @@ public class Delivery {
 
         System.out.println("---Методы класса---");
         Check.eq("new Point(10, 0).isInCity()", new Point(10, 0).isInCity(), true);
-        Check.eq("new Point(11, 5).isInCity()", new Point(11, 5).isInCity(), false);
         Point p = new Point(2, 3);
         Point q = new Point(2, 3);
         Check.eq("p.sameAs(q)", p.sameAs(q), true);
@@ -259,6 +264,18 @@ public class Delivery {
         shiftRight(A);
         System.out.println(A.x);
 
+        System.out.println("--- Исключения ---");
+        Check.fails("Point: (11, 5)", () -> new Point(11, 5));
+        Check.fails("Point: (-1, 0)", () -> new Point(-1, 0));
+        Check.fails("deliveryCost(-5)", () -> deliveryCost(-5));
+        Check.fails("nightPrice(9900, -60)", () -> nightPrice(9900, -60));
+        ShoppingCart cart = new ShoppingCart(Restaurant.loadAll()[2]);
+        Check.fails("ShoppingCart: add(8, 0)", () -> cart.add(8, 0));
 
+        try{
+            Point badPoint = new Point(12, 3);
+        } catch (IllegalArgumentException e){
+            System.out.println("Ошибка:" + e.getMessage());
+        }
     }
 }
