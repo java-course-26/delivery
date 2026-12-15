@@ -7,13 +7,13 @@ public class Courier {
     public int currentOrders;
 
     public Courier(String name, int x, int y, boolean busy, int currentOrders){
-        if(name.equals("") || name == null || currentOrders<0){
-            throw new IllegalArgumentException("Некорректные агрументы");
+        if(name == null || name.equals("") || currentOrders<0){
+            throw new IllegalArgumentException("Некорректные аргументы");
         }
         this.name = name;
         this.location = new Point(x,y);
         if(!location.isInCity()){
-            throw new IllegalArgumentException("Некорректные агрументы");
+            throw new IllegalArgumentException("Некорректные аргументы");
         }
         this.busy = busy;
         this.currentOrders = currentOrders;

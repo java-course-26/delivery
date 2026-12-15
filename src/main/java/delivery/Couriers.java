@@ -1,6 +1,8 @@
 package src.main.java.delivery;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * Модуль 6. КУРЬЕРЫ.
@@ -15,6 +17,27 @@ public class Couriers {
             cour[i] = new Courier(DeliveryData.courierNames[i],DeliveryData.courierX[i], DeliveryData.courierY[i],DeliveryData.courierBusy[i],DeliveryData.courierOrdersToday[i]);
         }
         return cour;
+    }
+
+    public static Courier[] loadCouriers(String[] lines) {
+        List<Courier> cour = new ArrayList<>();
+        for(int i=0;i<lines.length;i++){
+            String[] array = lines[i].split(";");
+            try{
+                String name = array[0];
+                int x = Integer.parseInt(array[1]);
+                int y = Integer.parseInt(array[2]);
+                int cupOrders = Integer.parseInt(array[3]);
+                cour.add(new Courier(name,x,y,false,cupOrders));
+            }catch(IllegalArgumentException e){
+                System.out.println(e);
+            }
+        }
+        Courier[] array = new Courier[cour.size()];
+        for (int i=0;i<cour.size();i++){
+            array[i] = cour.get(i);
+        }
+        return array;
     }
 
     /** Сколько курьеров сейчас свободны. */
@@ -49,19 +72,21 @@ public class Couriers {
         return figovyKurier;
     }
     public static int leastLoadedFree(Courier[] couriers) {
-        
-
-
         int naimZakaz = Integer.MAX_VALUE;
         int figovyKurier = 0;
+        boolean Flag = true;
         for (int i=0;i<couriers.length;i++){
             if (couriers[i].busy){
-                return -1;
+                continue;
             }
             if ((couriers[i].busy==false) &&  (naimZakaz > couriers[i].currentOrders)){
                 naimZakaz = couriers[i].currentOrders;
                 figovyKurier = i;
+                Flag=false;
             }
+        }
+        if(Flag==true){
+            return -1;
         }
         return figovyKurier;
     }
@@ -176,6 +201,15 @@ public class Couriers {
         return minGap;
     }
 
+    public static Courier parseCourier(String s){
+        String[] array = s.split(";");
+        String name = array[0];
+        int x = Integer.parseInt(array[1]);
+        int y = Integer.parseInt(array[2]);
+        int cupOrders = Integer.parseInt(array[3]);
+        return new Courier(name,x,y,false,cupOrders);
+    }
+
     public static void main(String[] args) {
 
         System.out.println("--Классы--");
@@ -252,5 +286,21 @@ public class Couriers {
         }catch(IllegalArgumentException e){
             System.out.println("Ошибка: " + e.getMessage());
         }
+
+
+        System.out.println("--- Строки ---");
+        Courier pc = parseCourier("Тимур;5;5;4");
+        Check.eq("parseCourier(...).name", pc.name, "Тимур");
+        Check.eq("parseCourier(...).currentOrders", pc.currentOrders, 4);
+        Check.eq("parseCourier(...).busy", pc.busy, false);
+        Check.fails("parseCourier(\"Тимур;5;5\")", () -> parseCourier("Тимур;5;5"));
+        Check.fails("parseCourier(\"Тимур;пять;5;4\")", () -> parseCourier("Тимур;пять;5;4"));
+
+        String[] textCouriers = {"Тимур;5;5;4", "Оля;1;9;0", "Алексей;x;3;2", "Диса;4;3;3"};
+        Courier[] team = loadCouriers(textCouriers);
+        Check.eq("team.length", team.length, 3);
+        Check.eq("nearestFree(team, (4, 3))", nearestFree(team, new Point(4, 3)).name, "Диса");
+        Check.eq("nearestFree(team, (1, 8))", nearestFree(team, new Point(1, 8)).name, "Оля");
+
     }
 }
