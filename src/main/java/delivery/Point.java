@@ -24,6 +24,10 @@ public class Point {
     public int distanceTo(Point other){
         return Delivery.distance(x, y, other.x, other.y);
     }
+
+    int deliveryCost(int total) {
+        throw new UnsupportedOperationException("Not supported yet.");
+    }
 }
 
 
