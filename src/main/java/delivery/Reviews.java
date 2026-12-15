@@ -178,6 +178,19 @@ public class Reviews {
         int chp = Menu.cheapestInRestaurant(best);
         return DeliveryData.dishNames[chp];
     } 
+    public static Review parseReview(String s) {
+        if (s==null) {
+            throw new IllegalArgumentException("Пустая строка");
+        }
+        String[] parts = s.split(";");
+        if (parts.length != 2) {
+            throw new IllegalArgumentException("Не две части через ;");
+        }
+        try {
+            int pages = Integer.parseInt(parts[1].trim());
+        
+
+    }
     
 
     public static void main(String[] args) {
