@@ -23,7 +23,8 @@ public class Time {
     }
 
     /**
-     * Открыт ли ресторан в момент minute.
+     * Открыт ли ресторан в момент minute. Время открытия включительно, закрытия — нет.
+     * Если open > close, ресторан работает через полночь (например, 10:00–02:00).
      */
     public static boolean isOpen(int restaurantId, int minute) {
         // Избавление от дублирования кода: используем общую логику из WorkingHours
@@ -31,7 +32,8 @@ public class Time {
     }
 
     /**
-     * Сколько минут готовится корзина.
+     * Сколько минут готовится корзина.Кухня готовит все блюда одновременно,
+     * поэтому время — это время самого долгого блюда.
      */
     public static int cookTime(int[] cart) {
         int max = 0;
@@ -51,7 +53,10 @@ public class Time {
     }
 
     /**
-     * Во сколько привезут заказ.
+     * Интеграция с другим модулем (Delivery).
+     * Во сколько привезут заказ: now + время готовки + 4 минуты на каждый км пути.
+     * Расстояние от ресторана до (x, y) считай через Delivery.distance(...).
+     * Ответ — строкой "ЧЧ:ММ".
      */
     public static String eta(int[] cart, int restaurantId, int x, int y, int now) {
         int cooking = cookTime(cart);
