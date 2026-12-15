@@ -117,7 +117,7 @@ public class Reviews {
         for (int x : stars) {
             ops++;
             if (x < 1 || x > 5) {
-                return 0.0; 
+                throw new IllegalArgumentException("Ошибка ввода: недопустимое значение рейтинга");
             }
             count[x]++;
         }
@@ -250,6 +250,20 @@ public class Reviews {
         Check.eq("нет отзывов:rating",rests[2].rating(new Review[0]),0.0);
         Check.eq("нет отзывов:reviewsCount",rests[2].reviewsCount(new Review[0]),0);
         bench();
+        System.out.println("---Исключения---");
+        Check.fails("Review: 0 звёзд", () -> new Review(0, 0));
+        Check.fails("Review: 6 звёзд", () -> new Review(0, 6));
+        Check.fails("Review: ресторан -1", () -> new Review(-1, 3));
+        Check.fails("medianRatingFast({6})", () -> medianRatingFast(new int[]{6}));
+        Check.fails("medianRatingFast({0,5})", () -> medianRatingFast(new int[]{0,5}));
+        try {
+            Review zxc = new Review(2, 10);
+        }
+        catch (IllegalArgumentException e) {
+            System.out.println("<<Ошибка:IllegalArgumentException>>");
+            System.out.println(e.getMessage());
+        }
+
 
 
 
