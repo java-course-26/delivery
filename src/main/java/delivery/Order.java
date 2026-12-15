@@ -8,7 +8,7 @@ public class Order {
     int time;
     Promocode promocode;
     Courier courier;
-    public Order(Restaurant restaurant, CartItem[] items, Point client, int time){
+    public Order(Restaurant restaurant,int clientId, CartItem[] items, Point client, int time){
         this.restaurant= restaurant;
         this.clientId = clientId;
         this.items=items;
@@ -24,9 +24,9 @@ public class Order {
         }
         return max;
     }
-    public OrderRecord toRecord(int clientId){
+    public OrderRecord toRecord(){
         OrderRecord narecordil = new OrderRecord(time/60,Cart.cartTotal(items),clientId,0);
-        //не нашел чтобы в классе до этого где то было присвоение айди клиента?
+
         for (int i=0;i<DeliveryData.restaurantNames.length;i++){
             if (restaurant.name.equals(DeliveryData.restaurantNames[i])){
                 narecordil.restaurantId = i;
