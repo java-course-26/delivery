@@ -255,6 +255,18 @@ public static int cheapestInRestaurant(Dish[] menu, int restaurantId) {
         increasePrice(A, 5000);
         System.out.println("Цена А после increasePrice: " + A.price);
 
-
+        System.out.println("--- Исключения ---");
+        Check.fails("Dish: цена 0", () -> new Dish("Борщ",0,  0,1,10));
+        Check.fails("Dish: пустое название", () -> new Dish("",31000,0,7,10));
+        Check.fails("Dish: категория 7", () -> new Dish("Борщ", 31000,0,7,10));
+        Check.fails("Dish: время готовки 0",() -> new Dish("Борщ",31000,0,1,0));
+        Check.fails("borsch.discount(150)", () -> borsch.discount(150));
+        try{
+            new Dish("Борщ",-100,0,1,10);
+        } catch(IllegalArgumentException e){
+            
+            System.out.println(e.getMessage());
+        }
     }
+        
 }
