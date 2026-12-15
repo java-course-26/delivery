@@ -12,15 +12,15 @@ public class Delivery {
         return Math.abs(x1 - x2) + Math.abs(y1 - y2);
     }
 
-
-
-
     /**
      * Стоимость доставки в копейках по расстоянию:
      * до 3 км включительно — 9900; дальше +2000 за каждый км сверх трёх;
      * больше 10 км — не доставляем, вернуть -1.
      */
     public static int deliveryCost(int distance) {
+        if (distance < 0){
+            throw new IllegalArgumentException("Дистанция не может быть меньше нуля");
+        }
         if (distance <= 3){
             return 9900;
         }
@@ -36,6 +36,9 @@ public class Delivery {
      * Ночная надбавка: с 23:00 до 06:00 (minute >= 1380 или minute < 360) цена растёт на 30%.
      */
     public static int nightPrice(int cost, int minute) {
+        if (minute < 0){
+            throw new IllegalArgumentException("Время не может быть отрицательным");
+        }
         if (cost == -1){
             return -1;
         }
@@ -55,7 +58,6 @@ public class Delivery {
         }
         return false;
     }
-
     /**
      * Интеграция с другим модулем (Cart).
      * Полная стоимость доставки корзины из ресторана restaurantId в точку (x, y) в момент minute.
@@ -66,8 +68,6 @@ public class Delivery {
         if (Cart.cartTotal(cart) >= 150000){
             return 0;
         }
-
-
 
         int rx = DeliveryData.restaurantX[restaurantId];
         int ry = DeliveryData.restaurantY[restaurantId];
@@ -85,7 +85,7 @@ public class Delivery {
         int maxXY = 0;
         for (int i = 0; i < xs.length; i++) {
             for (int j = i + 1; j < xs.length; j++){
-                int dist = Math.abs(xs[i] - xs[j]) + Math.abs(ys[i] - ys[j]);
+                int dist = distance(xs[i], ys[i], xs[j], ys[j]);
                 if (dist > maxXY) {
                     maxXY = dist;
                 }
@@ -149,7 +149,7 @@ public class Delivery {
     }
 
     public static int nearestRestaurant(Point[] restaurants, Point p){
-        int minDist = 10000;
+        int minDist = Integer.MAX_VALUE;
         if (restaurants.length == 0){
             return -1;
         }
@@ -207,7 +207,7 @@ public class Delivery {
         System.out.println("--Пара 5--");
         Check.eq("maxDistanceFast(рестораны)", maxDistanceFast(DeliveryData.restaurantX, DeliveryData.restaurantY), 14);
         Check.eq("MaxDistanceFast({0, 3}, {0, 4})", maxDistanceFast(new int[] {0,3}, new int[] {0,4}), 7);
-        Check.eq("maxDistanceFast({5}, {5}", maxDistanceFast(new int[] {5}, new int[] {5}), 0);
+        Check.eq("maxDistanceFast({5}, {5})", maxDistanceFast(new int[] {5}, new int[] {5}), 0);
         Check.eq("maxDistanceFast({}, {})", maxDistanceFast(new int[] {}, new int[] {}), 0);
 
 
@@ -229,7 +229,6 @@ public class Delivery {
 
         System.out.println("---Методы класса---");
         Check.eq("new Point(10, 0).isInCity()", new Point(10, 0).isInCity(), true);
-        Check.eq("new Point(11, 5).isInCity()", new Point(11, 5).isInCity(), false);
         Point p = new Point(2, 3);
         Point q = new Point(2, 3);
         Check.eq("p.sameAs(q)", p.sameAs(q), true);
@@ -245,6 +244,8 @@ public class Delivery {
         Check.eq("nearestRestaurant(rs, new Point(7, 1))", nearestRestaurant(rs, new Point(7, 1)), 1);
         Check.eq("nearestRestaurant(rs, new Point(0, 9))", nearestRestaurant(rs, new Point(0, 9)), 3);
         Check.eq("nearestRestaurant(new Point[0], ...)", nearestRestaurant(new Point[0], new Point(0, 0)), -1);
+
+        System.out.println("--- Объекты и ссылки ---");
 
         Point A = new Point(2, 3);
         Point B = A;
@@ -263,6 +264,18 @@ public class Delivery {
         shiftRight(A);
         System.out.println(A.x);
 
+        System.out.println("--- Исключения ---");
+        Check.fails("Point: (11, 5)", () -> new Point(11, 5));
+        Check.fails("Point: (-1, 0)", () -> new Point(-1, 0));
+        Check.fails("deliveryCost(-5)", () -> deliveryCost(-5));
+        Check.fails("nightPrice(9900, -60)", () -> nightPrice(9900, -60));
+        ShoppingCart cart = new ShoppingCart(Restaurant.loadAll()[2]);
+        Check.fails("ShoppingCart: add(8, 0)", () -> cart.add(8, 0));
 
+        try{
+            Point badPoint = new Point(12, 3);
+        } catch (IllegalArgumentException e){
+            System.out.println("Ошибка:" + e.getMessage());
+        }
     }
 }

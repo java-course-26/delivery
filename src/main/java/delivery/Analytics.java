@@ -45,6 +45,13 @@ public class Analytics {
         }
         return hourStat;
     }
+    public static int[] countByHour(int[] arr) {
+        int[] hourStat = new int[24];
+        for (int i : arr){
+            hourStat[i]++;
+        }
+        return hourStat;
+    }
     /**
      * Пиковый час — час, в который было больше всего заказов.
      * Заведи массив на 24 ячейки и посчитай заказы по часам. 
@@ -64,7 +71,18 @@ public class Analytics {
         }
         return nuzhnHour;
     }
-
+    public static int peakHour(int[] arr) {
+        int maxx = 0;
+        int nuzhnHour=0;
+        int[] fph= countByHour(arr);
+        for (int i=0;i< fph.length;i++){
+            if (maxx<fph[i]){
+                nuzhnHour= i;
+                maxx = fph[i];
+            }
+        }
+        return nuzhnHour;
+    }
     /** Выручка одного ресторана за день. */
     public static int revenueByRestaurant(int restaurantId) {
         int u = restaurantId;
@@ -174,6 +192,25 @@ public class Analytics {
         }
         return sum;
     }
+    public static int peakHour(OrderRecord[] orders){
+        if (orders.length==0){
+            return -1;
+        }
+        int[] arr= new int[orders.length];
+        for (int i=0;i<orders.length;i++){
+            arr[i]= orders[i].hour;
+        }
+        return peakHour(arr);
+    }
+    public static int countBig(OrderRecord[] orders) {
+        int sum = 0;
+        for (int i = 0; i < orders.length; i++) {
+            if( orders[i].isBig()){
+                sum++;
+            }
+        }
+        return sum;
+    }
 
     static OrderRecord[] addOrder (OrderRecord[] orders,OrderRecord r){
         OrderRecord[] blank = new OrderRecord[orders.length+1];
@@ -183,7 +220,7 @@ public class Analytics {
         blank[blank.length-1]=r;
         return blank;
     }
-    static int revenueByRertaurant(OrderRecord[] orders, int restaurantId){
+    static int revenueByRestaurant(OrderRecord[] orders, int restaurantId){
         int nasummiroval= 0;
         for (int i =0;i< orders.length;i++){
             if (orders[i].restaurantId == restaurantId){
@@ -231,6 +268,27 @@ public class Analytics {
         Check.eq("new OrderRecord(22,...).isEvening()", new OrderRecord(22,71000,10,0).isEvening(), true);
         Check.eq("new OrderRecord(23,...).isEvening()", new OrderRecord(23,62000,11,2).isEvening(), false);
         Check.eq("new OrderRecord(12,...).isEvening()", new OrderRecord(12,65000,0,0).isEvening(), false);
+        
+        System.out.println("-- Методы класса --");
+        OrderRecord big= new OrderRecord(19,142000,2,1);
+        OrderRecord small= new OrderRecord(13,45000,2,3);
+        Check.eq("big.isBig()", big.isBig(),true);
+        Check.eq("small.isBig()", small.isBig(),false);
+        Check.eq("ровно 1000р",new OrderRecord(12,100000,0,0).isBig(),true);
+        Check.eq("big.sameClient(small)",big.sameClient(small),true);
+        Check.eq("лругой клиент",big.sameClient(new OrderRecord(19,142000,7,1)),false);
+        
+        System.out.println("-- Функции --");
+        OrderRecord[] orders = loadOrders();
+        Check.eq("orders.length",orders.length,20);
+        Check.eq("orders[6].isEvening()",orders[6].isEvening(),true);
+        Check.eq("orders[0].isEvening()",orders[0].isEvening(),false);
+        Check.eq("orders[3].sameClient(orders[0])",orders[3].sameClient(orders[0]),true);
+        Check.eq("totalRevenue(orders)",totalRevenue(orders),totalRevenue());
+        Check.eq("peakHour(orders)",peakHour(orders),19);
+        Check.eq("peakHour(new OrderRecord[0])",peakHour(new OrderRecord[0]),-1);
+        Check.eq("countBig(orders)",countBig(orders),4);
+
         System.out.println("---Проект: новый заказ ---");
         OrderRecord[] day = loadOrders();
         OrderRecord fromScenario = new OrderRecord(21,132500,5,2);
@@ -239,9 +297,9 @@ public class Analytics {
         Check.eq("длина стало", day2.length,21);
         Check.eq("последний - новый заказ", day2[20]== fromScenario,true);
         Check.eq("выручка стало", totalRevenue(day2),1614500);
-        Check.eq("пиццерия было",revenueByRertaurant(day,2),539000);
-        Check.eq("пиццерия стало",revenueByRertaurant(day2,2),671500);
-        Check.eq("как старая функция",revenueByRertaurant(day,2),revenueByRestaurant(2));
+        Check.eq("пиццерия было",revenueByRestaurant(day,2),539000);
+        Check.eq("пиццерия стало",revenueByRestaurant(day2,2),671500);
+        Check.eq("как старая функция",revenueByRestaurant(day,2),revenueByRestaurant(2));
         Check.eq("в пустой массив",addOrder(new OrderRecord[0],fromScenario).length,1);
         System.out.println("--- Исключения ---");
         Check.fails("OrderRecord: час 24", () -> new OrderRecord(24, 76000, 1, 2));

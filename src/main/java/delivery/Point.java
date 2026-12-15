@@ -4,6 +4,9 @@ public class Point {
     int x;
     int y;
     public Point(int x, int y){
+        if (!Delivery.isInCity(x,y)){
+            throw new IllegalArgumentException("Точка не в городе");
+        }
         this.x = x;
         this.y = y;
     }
@@ -13,10 +16,8 @@ public class Point {
     }
 
     public boolean sameAs(Point other){
-        if (x == other.x){
-            if (y == other.y){
-                return true;
-            }
+        if (x == other.x && y == other.y){
+            return true;
         }
         return false;
     }
