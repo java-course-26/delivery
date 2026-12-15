@@ -7,7 +7,7 @@ import java.util.Arrays;
  */
 public class Reviews {
     static void bench() {
-        int[] sizes = {10,100,1000,10000,10000};
+        int[] sizes = {10,100,1000,10000,100000};
         System.out.println("n\tмедленный\tбыстрый");
         for (int n : sizes) {
             int [] data = BigData.randomArray(n,1,6,42);
@@ -115,6 +115,7 @@ public class Reviews {
     public static double medianRatingFast(int[] stars) {
         int[] count = new int[6]; // используем индексы 1..5
         for (int x : stars) {
+            ops++;
             if (x < 1 || x > 5) {
                 return 0.0; 
             }
