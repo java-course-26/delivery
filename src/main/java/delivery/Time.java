@@ -108,6 +108,28 @@ public class Time {
         return count;
     }
 
+    public static int parseTime(String s){
+        if (s == null) {
+            throw new IllegalArgumentException("Строка не должна быть null");
+        }
+        String[] parts = s.split(":", -1);
+        if (parts.length != 2) {
+            throw new IllegalArgumentException("Ожидается формат ЧЧ:ММ");
+        }
+        int hours;
+        int minutes;
+        try {
+            hours = Integer.parseInt(parts[0]);
+            minutes = Integer.parseInt(parts[1]);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Часы и минуты должны быть числами", e);
+        }
+        if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+            throw new IllegalArgumentException("Некорректный диапазон часов или минут");
+        }
+        return hours * 60 + minutes;
+    }
+
     public static void main(String[] args) {
         Check.eq("formatTime(545)", formatTime(545), "09:05");
         Check.eq("formatTime(1500)", formatTime(1500), "01:00");
@@ -210,5 +232,14 @@ public class Time {
         } catch (IllegalArgumentException e) {
             System.out.println("Ошибка: " + e.getMessage());
         }
+
+        System.out.println("--- Строки ---");
+        Check.eq("parseTime(\"21:30\")", parseTime("21:30"), 1290);
+        Check.eq("parseTime(\"9:05\")", parseTime("9:05"), 545);
+        Check.eq("parseTime(formatTime(1439))", parseTime(formatTime(1439)), 1439);
+        Check.fails("parseTime(\"24:00\")", () -> parseTime("24:00"));
+        Check.fails("parseTime(\"9-30\")", () -> parseTime("9-30"));
+        Check.fails("parseTime(\"ab:cd\")", () -> parseTime("ab:cd"));
+        Check.fails("parseTime(\"10:75\")", () -> parseTime("10:75"));
     }
 }
