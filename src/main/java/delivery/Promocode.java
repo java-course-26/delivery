@@ -8,23 +8,30 @@ public class Promocode {
 
     public Promocode(String code, int type, int value, int minTotal) {
         this.code = code;
-        if(!Promo.isValidFormat(code)){
+        if (!Promo.isValidFormat(code)) {
             throw new IllegalArgumentException("alblak");
         }
+        if (type != 0 && type != 1){
+            throw new IllegalArgumentException("kizaka");
+        }
+
+        if (type > 100 && value < 100){
+            if (value <= 0) {
+                throw new IllegalArgumentException("madk1d");
+            }}
         this.type = type;
-        if (type!=0 && type!=1)
         this.value = value;
-        if(value<=0)
-            if(type>100 && value<100)
-        this.minTotal = minTotal;
-        if(minTotal<0);
+
+        if (value <= 0)
+                this.minTotal = minTotal;
+        if (minTotal < 0) ;
 
     }
 
 
     public int discountFor(int total) {
         if (total <= 0 || total < minTotal) {
-            return 0;
+            throw new IllegalArgumentException("noize.mc");
         }
         int discount = 0;
         if (type == 0) {
@@ -32,8 +39,7 @@ public class Promocode {
         } else {
             discount = value;
         }
-
-        return Math.min(discount, total);
+        return discount;
     }
 
     boolean appliesTo(int total) {
@@ -78,6 +84,12 @@ public class Promocode {
         Check.fails("Promocode: скидка 0", () -> new Promocode("ZERO10", 1, 0, 0));
         Check.fails("Promocode: сумма -1", () -> new Promocode("CODE10", 1, 100, -1));
         Check.fails("Promo.discountFor(9, 100000)", () -> Promo.discountFor(9, 100000));
+        try {
+            Promocode promo = new Promocode("Sale", 0, 10, 0);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Oшибка:" + e.getMessage());
+        }
+
     }
 }
 

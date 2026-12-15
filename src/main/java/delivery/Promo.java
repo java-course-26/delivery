@@ -104,16 +104,6 @@ public class Promo {
     }
 
 
-
-
-
-
-
-
-
-
-
-
     public static void main(String[] args) {
         Check.eq("isValidFormat(\"WELCOME10\")", isValidFormat("WELCOME10"), true);
         Check.eq("isValidFormat(\"welcome10\")", isValidFormat("welcome10"), false);
@@ -134,3 +124,5 @@ public class Promo {
         Check.eq("bestPromo(400000)", bestPromo(400000), 2);
         Check.eq("bestPromo(10000)", bestPromo(10000), 0);
         Check.eq("bestPromo(0)", bestPromo(0), -1);
+    }
+}
