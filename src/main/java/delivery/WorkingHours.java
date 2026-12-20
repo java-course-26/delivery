@@ -5,10 +5,10 @@ public class WorkingHours {
     int close;
 
     public WorkingHours(int open, int close) {
-        if (open < 0 || open >= 1440) {
+        if (open < 0 || open > 1440) {
             throw new IllegalArgumentException("Некорректное время открытия: " + open + ". Должно быть от 0 до 1440.");
         }
-        if (close < 0 || close >= 1441) {
+        if (close < 0 || close > 1440) {
             throw new IllegalArgumentException("Некорректное время закрытия: " + close + ". Должно быть от 0 до 1440.");
         }
         if (open == close) {

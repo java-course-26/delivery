@@ -130,6 +130,34 @@ public class Time {
         return hours * 60 + minutes;
     }
 
+    public static WorkingHours parseHours(String s) {
+        if (s == null) {
+            throw new IllegalArgumentException("Строка не должна быть null");
+        }
+        String[] parts = s.split("-", -1);
+        if (parts.length != 2) {
+            throw new IllegalArgumentException("Ожидается формат ЧЧ:ММ-ЧЧ:ММ: " + s);
+        }
+        int open = parseTime(parts[0].trim());
+        int close = parseTime(parts[1].trim());
+        return new WorkingHours(open, close);
+    }
+
+    public static int countOpenFromText(String[] lines, int minute) {
+        int count = 0;
+        for (int i = 0; i < lines.length; i++) {
+            try {
+                WorkingHours wh = parseHours(lines[i]);
+                if (wh.isOpen(minute)) {
+                    count++;
+                }
+            } catch (IllegalArgumentException e) {
+                System.out.println("Строка " + i + " пропущена: " + e.getMessage());
+            }
+        }
+        return count;
+    }
+
     public static void main(String[] args) {
         Check.eq("formatTime(545)", formatTime(545), "09:05");
         Check.eq("formatTime(1500)", formatTime(1500), "01:00");
@@ -241,5 +269,9 @@ public class Time {
         Check.fails("parseTime(\"9-30\")", () -> parseTime("9-30"));
         Check.fails("parseTime(\"ab:cd\")", () -> parseTime("ab:cd"));
         Check.fails("parseTime(\"10:75\")", () -> parseTime("10:75"));
+        Check.eq("parseHours(\"10:00-02:00\").open", parseHours("10:00-02:00").open, 600);
+        String[] textHours = {"10:00-02:00", "09:00-21:00", "утро-вечер", "12:00-23:00"};
+        Check.eq("countOpenFromText(textHours, 1290)", countOpenFromText(textHours, 1290), 2);
+
     }
 }
