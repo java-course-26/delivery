@@ -23,7 +23,8 @@ public class Time {
     }
 
     /**
-     * Открыт ли ресторан в момент minute.
+     * Открыт ли ресторан в момент minute. Время открытия включительно, закрытия — нет.
+     * Если open > close, ресторан работает через полночь (например, 10:00–02:00).
      */
     public static boolean isOpen(int restaurantId, int minute) {
         // Избавление от дублирования кода: используем общую логику из WorkingHours
@@ -31,7 +32,8 @@ public class Time {
     }
 
     /**
-     * Сколько минут готовится корзина.
+     * Сколько минут готовится корзина.Кухня готовит все блюда одновременно,
+     * поэтому время — это время самого долгого блюда.
      */
     public static int cookTime(int[] cart) {
         int max = 0;
@@ -51,7 +53,10 @@ public class Time {
     }
 
     /**
-     * Во сколько привезут заказ.
+     * Интеграция с другим модулем (Delivery).
+     * Во сколько привезут заказ: now + время готовки + 4 минуты на каждый км пути.
+     * Расстояние от ресторана до (x, y) считай через Delivery.distance(...).
+     * Ответ — строкой "ЧЧ:ММ".
      */
     public static String eta(int[] cart, int restaurantId, int x, int y, int now) {
         int cooking = cookTime(cart);
@@ -101,6 +106,28 @@ public class Time {
             }
         }
         return count;
+    }
+
+    public static int parseTime(String s){
+        if (s == null) {
+            throw new IllegalArgumentException("Строка не должна быть null");
+        }
+        String[] parts = s.split(":", -1);
+        if (parts.length != 2) {
+            throw new IllegalArgumentException("Ожидается формат ЧЧ:ММ");
+        }
+        int hours;
+        int minutes;
+        try {
+            hours = Integer.parseInt(parts[0]);
+            minutes = Integer.parseInt(parts[1]);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Часы и минуты должны быть числами", e);
+        }
+        if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+            throw new IllegalArgumentException("Некорректный диапазон часов или минут");
+        }
+        return hours * 60 + minutes;
     }
 
     public static void main(String[] args) {
@@ -205,5 +232,14 @@ public class Time {
         } catch (IllegalArgumentException e) {
             System.out.println("Ошибка: " + e.getMessage());
         }
+
+        System.out.println("--- Строки ---");
+        Check.eq("parseTime(\"21:30\")", parseTime("21:30"), 1290);
+        Check.eq("parseTime(\"9:05\")", parseTime("9:05"), 545);
+        Check.eq("parseTime(formatTime(1439))", parseTime(formatTime(1439)), 1439);
+        Check.fails("parseTime(\"24:00\")", () -> parseTime("24:00"));
+        Check.fails("parseTime(\"9-30\")", () -> parseTime("9-30"));
+        Check.fails("parseTime(\"ab:cd\")", () -> parseTime("ab:cd"));
+        Check.fails("parseTime(\"10:75\")", () -> parseTime("10:75"));
     }
 }
