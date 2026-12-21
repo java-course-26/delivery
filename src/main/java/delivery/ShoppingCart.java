@@ -19,7 +19,7 @@ public class ShoppingCart {
 
     public boolean add(int dishIndex, int count){
         if (count < 1){
-            throw  new IllegalArgumentException("Количество должно быть больше 1");
+            throw  new IllegalArgumentException("Количество должно быть не меньше 1: " + count);
         }
 
         if (DeliveryData.dishRestaurant[dishIndex] != rest.getId()) {

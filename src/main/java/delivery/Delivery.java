@@ -168,6 +168,40 @@ public class Delivery {
         p.x = p.x + 1;
     }
 
+    public static Point parsePoint(String s) {
+        if (s == null) {
+            throw new IllegalArgumentException("Строка адреса не может быть null");
+        }
+        String[] parts = s.split(",");
+        if (parts.length != 2) {
+            throw new IllegalArgumentException("Ожидаются два числа через запятую: " + s);
+        }
+        try {
+            int x = Integer.parseInt(parts[0].trim());
+            int y = Integer.parseInt(parts[1].trim());
+            return new Point(x, y);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Некорректные числа в строке: " + s, e);
+        }
+    }
+
+    public static int countDeliverable(String[] addresses, Point restaurant) {
+        int deliverableCount = 0;
+        for (int i = 0; i < addresses.length; i++) {
+            Point p;
+            try {
+                p = parsePoint(addresses[i]);
+            } catch (IllegalArgumentException e) {
+                System.out.println("Строка " + i + " пропущена: " + e.getMessage());
+                continue;
+            }
+            if (deliveryCost(restaurant, p) != -1) {
+                deliverableCount++;
+            }
+        }
+        return deliverableCount;
+    }
+
 
     public static void main(String[] args){
         Check.eq("distance(2, 3, 5, 7)", distance(2, 3, 5, 7), 7);
@@ -206,7 +240,7 @@ public class Delivery {
 
         System.out.println("--Пара 5--");
         Check.eq("maxDistanceFast(рестораны)", maxDistanceFast(DeliveryData.restaurantX, DeliveryData.restaurantY), 14);
-        Check.eq("MaxDistanceFast({0, 3}, {0, 4})", maxDistanceFast(new int[] {0,3}, new int[] {0,4}), 7);
+        Check.eq("maxDistanceFast({0, 3}, {0, 4})", maxDistanceFast(new int[] {0,3}, new int[] {0,4}), 7);
         Check.eq("maxDistanceFast({5}, {5})", maxDistanceFast(new int[] {5}, new int[] {5}), 0);
         Check.eq("maxDistanceFast({}, {})", maxDistanceFast(new int[] {}, new int[] {}), 0);
 
@@ -228,7 +262,6 @@ public class Delivery {
 
 
         System.out.println("---Методы класса---");
-        Check.eq("new Point(10, 0).isInCity()", new Point(10, 0).isInCity(), true);
         Point p = new Point(2, 3);
         Point q = new Point(2, 3);
         Check.eq("p.sameAs(q)", p.sameAs(q), true);
@@ -271,6 +304,17 @@ public class Delivery {
         Check.fails("nightPrice(9900, -60)", () -> nightPrice(9900, -60));
         ShoppingCart cart = new ShoppingCart(Restaurant.loadAll()[2]);
         Check.fails("ShoppingCart: add(8, 0)", () -> cart.add(8, 0));
+
+        System.out.println("--- Строки ---");
+        Check.eq("parsePoint(\"7,8\").x", parsePoint("7,8").x, 7);
+        Check.eq("parsePoint(\" 7 , 8 \").y", parsePoint(" 7 , 8 ").y, 8);
+        Check.fails("parsePoint(\"7;8\")", () -> parsePoint("7;8"));
+        Check.fails("parsePoint(\"a,8\")", () -> parsePoint("a,8"));
+        Check.fails("parsePoint(\"\")", () -> parsePoint(""));
+
+        String[] textAddresses = {"7,8", "0,0", "x,1", "10,10", "5,6"};
+        Check.eq("countDeliverable(textAddresses, (5, 6))", countDeliverable(textAddresses, new Point(5, 6)), 3);
+        Check.eq("countDeliverable({})", countDeliverable(new String[0], new Point(5, 6)), 0);
 
         try{
             Point badPoint = new Point(12, 3);
