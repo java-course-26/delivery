@@ -179,17 +179,39 @@ public class Reviews {
         return DeliveryData.dishNames[chp];
     } 
     public static Review parseReview(String s) {
-        if (s==null) {
+        if (s == null) {
             throw new IllegalArgumentException("Пустая строка");
         }
         String[] parts = s.split(";");
         if (parts.length != 2) {
-            throw new IllegalArgumentException("Не две части через ;");
+            throw new IllegalArgumentException("Нужен ресторан;оценка: " + s);
         }
         try {
-            int pages = Integer.parseInt(parts[1].trim());
-        
-
+            int restaurantId = Integer.parseInt(parts[0].trim());
+            int stars = Integer.parseInt(parts[1].trim());
+            return new Review(restaurantId, stars);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Не число: " + s);
+        }
+    }
+    public static double averageFromText(String[] lines, int restaurantId) {
+        if (lines == null) {
+            return 0.0;
+        }
+        int sum = 0;
+        int count = 0;
+        for (int i = 0; i < lines.length; i++) {
+            try {
+                Review r = parseReview(lines[i]);
+                if (r.restaurantId == restaurantId) {
+                    sum += r.stars;
+                    count++;
+                }
+            } catch (IllegalArgumentException e) {
+                System.out.println("Строка " + i + " пропущена: " + e.getMessage());
+            }
+        }
+        return count == 0 ? 0.0 : (double) sum / count;
     }
     
 
@@ -276,6 +298,18 @@ public class Reviews {
             System.out.println("<<Ошибка:IllegalArgumentException>>");
             System.out.println(e.getMessage());
         }
+        System.out.println("--- Строки ---");
+        Review pr = parseReview("2;5");
+        Check.eq("parseReview(\"2;5\").restaurantId", pr.restaurantId, 2);
+        Check.eq("parseReview(\"2;5\").stars", pr.stars, 5);
+        Check.fails("parseReview(\"2\")", () -> parseReview("2"));
+        Check.fails("parseReview(\"2;пять\")", () -> parseReview("2;пять"));
+        Check.fails("parseReview(\"2;7\")", () -> parseReview("2;7"));
+
+        String[] textReviews = {"2;5", "2;3", "1;4", "2;x", "2;7"};
+        Check.eq("averageFromText(textReviews, 2)", averageFromText(textReviews, 2), 4.0);
+        Check.eq("averageFromText(textReviews, 0)", averageFromText(textReviews, 0), 0.0);
+    
 
 
 
