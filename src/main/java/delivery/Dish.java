@@ -11,20 +11,23 @@ public class Dish {
     int cookMinutes;
 
 public Dish(String name, int price, int restaurantId, int category, int cookMinutes){
-    if(name.isEmpty() || name.equals(null)){
-        throw new IllegalArgumentException("Incorrect Name!");
+    if(name == null){
+        throw new IllegalArgumentException("Имя равно null!");
     }
-    else if(price <= 0){
-        throw new IllegalArgumentException("InCorrect Num!");
+    if(name.isEmpty()){
+        throw new IllegalArgumentException("Пустое имя!");
     }
-    else if(restaurantId < 0){
-        throw new IllegalArgumentException("InCorrect Id!");
+    if(price <= 0){
+        throw new IllegalArgumentException("Цена должна быть больше нуля!");
     }
-    else if(category < 0 || category > 3){
-        throw new IllegalArgumentException("InCorrect Category!");
+    if(restaurantId < 0){
+        throw new IllegalArgumentException("Id должно быть больше нуля!");
     }
-    else if(cookMinutes <= 0){
-        throw new IllegalArgumentException("InCorrect Time!");
+    if(category < 0 || category > 3){
+        throw new IllegalArgumentException("Категория должна быть от 1 до 3!");
+    }
+    if(cookMinutes <= 0){
+        throw new IllegalArgumentException("Время не может быть меньше нуля!");
     }
     this.name = name;
     this.price = price;
@@ -48,7 +51,10 @@ public boolean isDrink(){
 }
 public void discount(int percent){
     if(percent > 100){
-        throw new IllegalArgumentException("InCorrect Num!");
+        throw new IllegalArgumentException("Проценты не могут быть больше ста!");
+    }
+    else if(percent < 0){
+        throw new IllegalArgumentException("Проценты не могут быть отрицательными");
     }
     price -= price * (percent / 100.0);
 }

@@ -6,14 +6,17 @@ package src.main.java.delivery;
  * |x1 - x2| + |y1 - y2|. Одна клетка = 1 км.
  */
 public class Delivery {
-    static int cost(Point from, Point to, int minute, int total){
-        if(from.distanceTo(to) > 10){
+    static int cost(Point from, Point to, int minute, int total) {
+        if (from == null || to == null) {
             return -1;
         }
-        if(total >= 150000){
+        
+        if (from.distanceTo(to) > 10) {
+            return -1;
+        }
+        if (total >= 150000) {
             return 0;
         }
-        
         return nightPrice(deliveryCost(from.distanceTo(to)), minute);
     }
     /** Манхэттенское расстояние между точками. */
@@ -282,8 +285,7 @@ public class Delivery {
         Check.eq("та же точка", cost(rest, rest, 1290, 50000), 9900);
         Check.eq("дальше 10км", cost(new Point(0,0),new Point(10,10), 1290, 1000), - 1);
         Check.eq("дальше 10км, 2000 ₽", cost(new Point(0,0),new Point(10,10), 1290, 200000), - 1);
-
-
+        
     }
 
     private static Object cost() {

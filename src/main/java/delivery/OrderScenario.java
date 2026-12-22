@@ -64,10 +64,8 @@ public class OrderScenario {
         //    ? Что ему нужно знать: откуда, куда, который час, сумму заказа?
         //    ? Бесплатно от 1 500 ₽ — от суммы до скидки или после?
         // Пункт 5: когда появится Delivery.cost(from, to, minute, total), заменить этот блок одной строкой.
-        int delivery = 0;
-        if (cartTotal < 150000) {
-            delivery = Delivery.nightPrice(Delivery.deliveryCost(pizza.getLocation(), client), now);
-        }
+        int delivery = Delivery.cost(pizza.getLocation(),client, now, cartTotal);
+        
         if (delivery == -1) {
             System.out.println("Дальше 10 км, не доставляем");
             return;
