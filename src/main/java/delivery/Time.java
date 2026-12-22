@@ -158,6 +158,16 @@ public class Time {
         return count;
     }
 
+    public static int countNight(WorkingHours[] hours) {
+        int count = 0;
+        for (WorkingHours wh : hours) {
+            if (wh != null && wh.isNight()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     public static void main(String[] args) {
         Check.eq("formatTime(545)", formatTime(545), "09:05");
         Check.eq("formatTime(1500)", formatTime(1500), "01:00");
@@ -272,6 +282,6 @@ public class Time {
         Check.eq("parseHours(\"10:00-02:00\").open", parseHours("10:00-02:00").open, 600);
         String[] textHours = {"10:00-02:00", "09:00-21:00", "утро-вечер", "12:00-23:00"};
         Check.eq("countOpenFromText(textHours, 1290)", countOpenFromText(textHours, 1290), 2);
-
+        Check.eq("countNight(loadHours())", countNight(loadHours()), 1);
     }
 }
