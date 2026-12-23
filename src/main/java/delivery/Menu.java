@@ -145,6 +145,30 @@ public static int cheapestInRestaurant(Dish[] menu, int restaurantId) {
 
     return result;
 }
+public static int parsePrice(String s) {
+    if (s == null || !s.endsWith(" ₽")) {
+        throw new IllegalArgumentException("Неверная цена: ");
+    }
+    String[] parts = s.replace(" ₽", "").split(",");
+    if (parts.length != 2 || parts[1].length() != 2) {
+        throw new IllegalArgumentException("Неверная цена:");
+    }
+    return Integer.parseInt(parts[0]) * 100 + Integer.parseInt(parts[1]);
+}
+    public static String cheapestFromText(String[] lines){
+        int min = Integer.MAX_VALUE;
+        String name = null;
+        for(int i = 0; i < lines.length; i++){
+            String[] p = lines[i].split(";");
+            if(p.length != 2){ System.out.println("Строка " + i + " пропущена: " + lines[i]); continue; }
+            try{
+                int price = parsePrice(p[1]);
+                if(price < min){ min = price; name = p[0]; }
+            } catch(IllegalArgumentException e){ System.out.println("Строка " + i + " пропущена: " + lines[i]); }
+        }
+        return name;
+    }
+
 
         
     
@@ -175,12 +199,13 @@ public static int cheapestInRestaurant(Dish[] menu, int restaurantId) {
                 
                 if(temp == prices[j] && i != j){
                     
-                    return false;
+                    return true;
                 }
             }
         }
-        return true;
+        return false;
     }
+    
     
     public static void main(String[] args) {
         Check.eq("findDish(\"Борщ\")", findDish("Борщ"), 2);
@@ -257,7 +282,7 @@ public static int cheapestInRestaurant(Dish[] menu, int restaurantId) {
 
         System.out.println("--- Исключения ---");
         Check.fails("Dish: цена 0", () -> new Dish("Борщ",0,  0,1,10));
-        Check.fails("Dish: пустое название", () -> new Dish("",31000,0,7,10));
+        Check.fails("Dish: пустое название", () -> new Dish("",31000,0,1,10));
         Check.fails("Dish: категория 7", () -> new Dish("Борщ", 31000,0,7,10));
         Check.fails("Dish: время готовки 0",() -> new Dish("Борщ",31000,0,1,0));
         Check.fails("borsch.discount(150)", () -> borsch.discount(150));
@@ -267,6 +292,15 @@ public static int cheapestInRestaurant(Dish[] menu, int restaurantId) {
             
             System.out.println(e.getMessage());
         }
+            System.out.println("--- Строки ---");
+        Check.eq("parsePrice(\"310,00 ₽\")", parsePrice("310,00 ₽"), 31000);
+        Check.eq("parsePrice(\"1340,50 ₽\")", parsePrice("1340,50 ₽"), 134050);
+        Check.eq("parsePrice(formatPrice(99))", parsePrice(formatPrice(99)), 99);
+        Check.fails("parsePrice(\"310 ₽\")", () -> parsePrice("310 ₽"));
+        Check.fails("parsePrice(\"триста,00 ₽\")", () -> parsePrice("триста,00 ₽"));
+        String[] textMenu = {"Борщ;310,00 ₽", "Морс;90,00 ₽", "Чай;бесплатно", "Пицца;550,00 ₽"};
+        Check.eq("cheapestFromText(textMenu)", cheapestFromText(textMenu), "Морс");
+        Check.eq("cheapestFromText({\"Чай;бесплатно\"}) == null", cheapestFromText(new String[]{"Чай;бесплатно"}) == null, true);
     }
         
 }

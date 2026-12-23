@@ -6,7 +6,19 @@ package src.main.java.delivery;
  * |x1 - x2| + |y1 - y2|. Одна клетка = 1 км.
  */
 public class Delivery {
-
+    static int cost(Point from, Point to, int minute, int total) {
+        if (from == null || to == null) {
+            return -1;
+        }
+        
+        if (from.distanceTo(to) > 10) {
+            return -1;
+        }
+        if (total >= 150000) {
+            return 0;
+        }
+        return nightPrice(deliveryCost(from.distanceTo(to)), minute);
+    }
     /** Манхэттенское расстояние между точками. */
     public static int distance(int x1, int y1, int x2, int y2) {
         return Math.abs(x1 - x2) + Math.abs(y1 - y2);
@@ -321,5 +333,16 @@ public class Delivery {
         } catch (IllegalArgumentException e){
             System.out.println("Ошибка:" + e.getMessage());
         }
+        System.out.println("--- Проект:Delivery.cost---");
+        Point rest = new Point(5,6);
+        Point cl = new Point(7,8);
+        Check.eq("21:30, 1340 P", cost(rest, cl, 1290, 134000), 11900);
+        Check.eq("23:20, 1340 ₽", cost(rest, cl, 1400, 134000), 15470);
+        Check.eq("03:00, 1340 P", cost(rest, cl, 180, 134000), 15470);
+        Check.eq("ровно 1500 ₽", cost(rest, cl, 1290, 150000), 0);
+        Check.eq("та же точка", cost(rest, rest, 1290, 50000), 9900);
+        Check.eq("дальше 10км", cost(new Point(0,0),new Point(10,10), 1290, 1000), - 1);
+        Check.eq("дальше 10км, 2000 ₽", cost(new Point(0,0),new Point(10,10), 1290, 200000), - 1);
+        
     }
 }
