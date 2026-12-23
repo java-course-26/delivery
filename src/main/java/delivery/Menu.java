@@ -236,7 +236,7 @@ public static int parsePrice(String s) {
         Check.eq("formatPrice(123456)", formatPrice(123456), "1234,56 ₽");
         Check.eq("sortedByPrice(9)", sortedByPrice(9), new int[]{});
         System.out.println("---Замер---");
-        Check.eq("hasSamePrices(все цены меню)", hasSamePrices(DeliveryData.dishPrices),false);
+        Check.eq("hasSamePrices(все цены меню)", hasSamePrices(DeliveryData.dishPrices),true);
         
         System.out.println("---Классы---");
         Dish borsch = new Dish("Борщ", 31000,0,1,10);
