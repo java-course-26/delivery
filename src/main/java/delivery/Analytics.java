@@ -21,36 +21,49 @@ public class Analytics {
 
     /** Средний чек в копейках (double). */
     public static double averageCheck() {
-        double srArif = totalRevenue()/DeliveryData.orderTotal.length;
+        double chillitel = totalRevenue();
+        double srArif = chillitel/DeliveryData.orderTotal.length;
         return srArif;
     }
     public static int[] countByHour() {
         int[] hourStat = new int[24];
         for (int i : DeliveryData.orderHour){
+            if (0>i && i>23){
+                throw new IllegalArgumentException("Неверный формат времени, получено:"+i);
+            }
             hourStat[i]++;
         }
         return hourStat;
     }
-    public static int[] countByHour(int[] arr) {
+    public static int[] countByHour(int[] mass) {
         int[] hourStat = new int[24];
-        for (int i : arr){
+        for (int i : mass){
+            if (0>i || i>23){
+                throw new IllegalArgumentException("Неверный формат времени, получено:"+i);
+            }
             hourStat[i]++;
         }
         return hourStat;
     }
+
     /**
      * Пиковый час — час, в который было больше всего заказов.
      * Заведи массив на 24 ячейки и посчитай заказы по часам. 
      */
     public static int peakHour() {
         int maxx = 0;
+        boolean usl = true;
         int nuzhnHour=0;
         int[] fph= countByHour();
         for (int i=0;i< fph.length;i++){
             if (maxx<fph[i]){
+                usl=false;
                 nuzhnHour= i;
                 maxx = fph[i];
             }
+        }
+        if (usl){
+            throw new IllegalArgumentException("Пустой массив");
         }
         return nuzhnHour;
     }
@@ -79,8 +92,8 @@ public class Analytics {
     }
     /** Сколько клиентов сделали 2 и больше заказов за день. */
     public static int repeatClients() {
-        int[] zakazClients= new int[DeliveryData.orderClient.length];
-        for(int i=0;i<zakazClients.length;i++) {
+        int[] zakazClients= new int[maxFromArray(DeliveryData.orderClient)+1];
+        for(int i=0;i<DeliveryData.orderClient.length;i++) {
             int g = DeliveryData.orderClient[i];
             zakazClients[g]++;
         }
@@ -212,6 +225,43 @@ public class Analytics {
         }
         return nasummiroval;
     }
+    public static OrderRecord parseOrder(String s){
+        int[] m = new int[4];
+        int zapas= 0;
+        if (s.isEmpty()){
+            throw new IllegalArgumentException("Введена пустая строка");
+        }
+        String[] razrezal= s.split(";");
+        if (razrezal.length !=4){
+            throw new IllegalArgumentException("неверное количество аргументов");
+        }
+        for (String i:razrezal){
+            if (i == "") {
+                throw new IllegalArgumentException("неверный формат ввода");
+            }
+            try {
+                i = i.trim();
+                m[zapas] = Integer.parseInt(i);
+                zapas++;
+            }catch (NumberFormatException e){
+                throw new IllegalArgumentException("неверный формат ввода");
+            }
+        }
+        OrderRecord parsed = new OrderRecord(m[0],m[1],m[2],m[3]);
+        return parsed;
+    }
+    public static OrderRecord[] loadOrders(String[] lines){
+        OrderRecord[] orders= new OrderRecord[0];
+        for (int i=0;i<lines.length;i++){
+            try {
+                orders = addOrder(orders, parseOrder(lines[i]));
+            }catch (IllegalArgumentException e){
+                System.out.println("Строка "+i+" пропущена: "+lines[i]);
+            }
+        }
+        return orders;
+    }
+
     public static void main(String[] args) {
 
         Check.eq("totalRevenue()", totalRevenue(), 1482000);
@@ -284,5 +334,28 @@ public class Analytics {
         Check.eq("пиццерия стало",revenueByRestaurant(day2,2),671500);
         Check.eq("как старая функция",revenueByRestaurant(day,2),revenueByRestaurant(2));
         Check.eq("в пустой массив",addOrder(new OrderRecord[0],fromScenario).length,1);
+        System.out.println("--- Исключения ---");
+        Check.fails("OrderRecord: час 24", () -> new OrderRecord(24, 76000, 1, 2));
+        Check.fails("OrderRecord: сумма 0", () -> new OrderRecord(19, 0, 1, 2));
+        Check.fails("OrderRecord: клиент -1", () -> new OrderRecord(19, 76000, -1, 2));
+        Check.fails("countByHour({25})", () -> countByHour(new int[]{25}));
+        try{
+            new OrderRecord (25,76000,1,2);
+        }catch(IllegalArgumentException e){
+            System.out.println(e.getMessage());
+        }
+        System.out.println("--- Строки ---");
+        OrderRecord pr = parseOrder("21;132500;5;2");
+        Check.eq("parseOrder(...).hour", pr.hour, 21);
+        Check.eq("parseOrder(...).total", pr.total, 132500);
+        Check.eq("parseOrder(...).restaurantId", pr.restaurantId, 2);
+        Check.fails("parseOrder(\"21;132500;5\")", () -> parseOrder("21;132500;5"));
+        Check.fails("parseOrder(\"21;сто;5;2\")", () -> parseOrder("21;сто;5;2"));
+        String[] textOrders = {"21;132500;5;2", "19;76000;1;2", "ночь;5;1;0", "21;65000;3;0",
+                "21;99000"};
+        OrderRecord[] fromText = loadOrders(textOrders);
+        Check.eq("fromText.length", fromText.length, 3);
+        Check.eq("peakHour(fromText)", peakHour(fromText), 21);
+        Check.eq("revenueByRestaurant(fromText, 2)", revenueByRestaurant(fromText, 2), 208500);
     }
 }
