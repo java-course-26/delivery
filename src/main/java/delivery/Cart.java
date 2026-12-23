@@ -194,6 +194,51 @@ public class Cart {
         item.add(1);
     }
 
+    public static int[] parseCart(String s) {
+        if (s == null) {
+            throw new IllegalArgumentException("Строка null");
+        }
+        if (s.trim().isEmpty()) {
+            return new int[0];
+        }
+        String[] parts = s.split(",");
+        int[] result = new int[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            String text = parts[i].trim();
+            int number;
+            try {
+                number = Integer.parseInt(text);
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("Не число: " + text);
+            }
+            if (number < 0 || number >= DeliveryData.dishNames.length) {
+                throw new IllegalArgumentException("Нет такого блюда: " + number);
+            }
+            result[i] = number;
+        }
+        return result;
+    }
+
+    public static int bestCart(String[] carts) {
+        if (carts == null || carts.length == 0) {
+            return -1;
+        }
+        int bestIndex = -1;
+        int maxSum = -1;
+        for (int i = 0; i < carts.length; i++) {
+            try {
+                int sum = cartTotal(parseCart(carts[i]));
+                if (sum > maxSum) {
+                    maxSum = sum;
+                    bestIndex = i;
+                }
+            } catch (IllegalArgumentException e) {
+                System.out.println("Строка " + i + " пропущена: " + e.getMessage());
+            }
+        }
+        return bestIndex;
+    }
+
 
     public static void main(String[] args) {
         Check.eq("cartTotal({0, 0, 3})", cartTotal(new int[]{0, 0, 3}), 77000);
@@ -318,6 +363,17 @@ public class Cart {
         } catch (IllegalArgumentException e) {
             System.out.println("Ошибка: " + e.getMessage());
         }
+
+        System.out.println("--- Строки ---");
+        Check.eq("parseCart(\"8,10,10,11\").length", parseCart("8,10,10,11").length, 4);
+        Check.eq("cartTotal(parseCart(\"8, 10, 10, 11\"))", cartTotal(parseCart("8, 10, 10, 11")), 134000);
+        Check.eq("parseCart(\"\").length", parseCart("").length, 0);
+        Check.fails("parseCart(\"8,x\")", () -> parseCart("8,x"));
+        Check.fails("parseCart(\"8,,10\")", () -> parseCart("8,,10"));
+        Check.fails("parseCart(\"8,25\")", () -> parseCart("8,25"));
+        String[] textCarts = {"8,10,10,11", "8,x", "0,0,3", "9,9,9"};
+        Check.eq("bestCart(textCarts)", bestCart(textCarts), 3);
+        Check.eq("bestCart({\"x\"})", bestCart(new String[]{"x"}), -1);
 
     }
 }
