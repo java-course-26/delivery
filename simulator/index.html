@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Уже едет — доставка еды</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffd84d'/%3E%3Cpath d='M8 9v7a6 6 0 0 0 12 0V9m0 14V9' stroke='%230b4a35' stroke-width='4.500' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="site" id="site">
+  <header id="head"></header>
+  <main id="page"></main>
+  <footer id="foot"></footer>
+</div>
+<aside class="tape" id="tape" aria-label="Какие функции сработали">
+  <div class="tape-head">
+    <h2>Что сработало в коде</h2>
+    <button class="iconbtn" data-do="hide" aria-label="Скрыть панель" title="Скрыть панель"></button>
+  </div>
+  <div id="people" role="group" aria-label="Показать вызовы одного автора"></div>
+  <div class="paper" id="paper" tabindex="0"></div>
+</aside>
+<button class="pill" id="pill" data-do="show" hidden></button>
+<div class="toast" id="toast" popover="manual" role="status"></div>
+<dialog class="map-dialog" id="address" aria-label="Адрес доставки"></dialog>
+<dialog class="crash" id="crash" aria-label="Неожиданная ошибка"></dialog>
+<dialog class="drawer" id="drawer" aria-label="Код функции"></dialog>
+<script src="art.js"></script>
+<script src="app.js"></script>
+<script src="debug.js"></script>
+</body>
+</html>
