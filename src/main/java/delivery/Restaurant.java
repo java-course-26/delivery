@@ -7,86 +7,75 @@ public class Restaurant {
     int id;
     Point location;
     int minOrder;
+    WorkingHours hours;
 
-    public Restaurant(String name,int openTime,int closeTime,int id,Point location,int minOrder){
-        this.name=name;
-        this.openTime=openTime;
+    public Restaurant(String name, int openTime, int closeTime, int id, Point location, int minOrder) {
+        this.name = name;
+        this.openTime = openTime;
         this.closeTime = closeTime;
         this.id = id;
         this.location = location;
-        this.minOrder = minOrder; 
+        this.minOrder = minOrder;
+        this.hours = new WorkingHours(openTime, closeTime);
     }
 
-    static public Restaurant[] loadAll(){
+    static public Restaurant[] loadAll() {
         Restaurant[] rests = new Restaurant[DeliveryData.restaurantNames.length];
-        for (int i=0;i<DeliveryData.restaurantNames.length;i++) {
+        for (int i = 0; i < DeliveryData.restaurantNames.length; i++) {
             rests[i] = new Restaurant(
-                DeliveryData.restaurantNames[i], 
-                DeliveryData.restaurantOpen[i], 
-                DeliveryData.restaurantClose[i],
-                i,
-                new Point(DeliveryData.restaurantX[i], DeliveryData.restaurantY[i]),
-                DeliveryData.restaurantMinOrder[i]
+                    DeliveryData.restaurantNames[i],
+                    DeliveryData.restaurantOpen[i],
+                    DeliveryData.restaurantClose[i],
+                    i,
+                    new Point(DeliveryData.restaurantX[i], DeliveryData.restaurantY[i]),
+                    DeliveryData.restaurantMinOrder[i]
             );
         }
         return rests;
     }
 
-    public String getName(){
+    public String getName() {
         return name;
     }
 
     double rating(Review[] reviews) {
         int sum = 0, count = 0;
         for (int i = 0; i < reviews.length; i++) {
-            if (reviews[i].restaurantId == id ) {
+            if (reviews[i].restaurantId == id) {
                 sum += reviews[i].stars;
-                count ++;
-
+                count++;
             }
-
         }
         return count == 0 ? 0 : (double) sum / count;
-
-        
     }
+
     int reviewsCount(Review[] reviews) {
         int count = 0;
-        for (int i =0; i<reviews.length;i++) {
-            if (reviews[i].restaurantId == id ) {
-                count ++;
-
+        for (int i = 0; i < reviews.length; i++) {
+            if (reviews[i].restaurantId == id) {
+                count++;
             }
-            
-
         }
         return count;
-
-
-
-
-
-    }
-    boolean isOpen(int now){
-        if (closeTime < openTime){
-            closeTime = 1440 + closeTime;
-        }
-        if ((openTime < now) && (closeTime > now))
-        {
-            return true;
-        }
-        return false;
     }
 
-    public int getId(){
+    boolean isOpen(int now) {
+        return this.hours.isOpen(now);
+    }
+
+    public int minutesUntilOpen(int now) {
+        return this.hours.minutesUntilOpen(now);
+    }
+
+    public int getId() {
         return id;
     }
 
-    public Point getLocation(){
+    public Point getLocation() {
         return location;
     }
-    
-    public int getMinOrder(){
+
+    public int getMinOrder() {
         return minOrder;
     }
 }
