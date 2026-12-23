@@ -7,7 +7,7 @@ import java.util.Arrays;
  */
 public class Reviews {
     static void bench() {
-        int[] sizes = {10,100,1000,10000,10000};
+        int[] sizes = {10,100,1000,10000,100000};
         System.out.println("n\tмедленный\tбыстрый");
         for (int n : sizes) {
             int [] data = BigData.randomArray(n,1,6,42);
@@ -115,8 +115,9 @@ public class Reviews {
     public static double medianRatingFast(int[] stars) {
         int[] count = new int[6]; // используем индексы 1..5
         for (int x : stars) {
+            ops++;
             if (x < 1 || x > 5) {
-                return 0.0; 
+                throw new IllegalArgumentException("Ошибка ввода: недопустимое значение рейтинга");
             }
             count[x]++;
         }
@@ -177,6 +178,41 @@ public class Reviews {
         int chp = Menu.cheapestInRestaurant(best);
         return DeliveryData.dishNames[chp];
     } 
+    public static Review parseReview(String s) {
+        if (s == null) {
+            throw new IllegalArgumentException("Пустая строка");
+        }
+        String[] parts = s.split(";");
+        if (parts.length != 2) {
+            throw new IllegalArgumentException("Нужен ресторан;оценка: " + s);
+        }
+        try {
+            int restaurantId = Integer.parseInt(parts[0].trim());
+            int stars = Integer.parseInt(parts[1].trim());
+            return new Review(restaurantId, stars);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Не число: " + s);
+        }
+    }
+    public static double averageFromText(String[] lines, int restaurantId) {
+        if (lines == null) {
+            return 0.0;
+        }
+        int sum = 0;
+        int count = 0;
+        for (int i = 0; i < lines.length; i++) {
+            try {
+                Review r = parseReview(lines[i]);
+                if (r.restaurantId == restaurantId) {
+                    sum += r.stars;
+                    count++;
+                }
+            } catch (IllegalArgumentException e) {
+                System.out.println("Строка " + i + " пропущена: " + e.getMessage());
+            }
+        }
+        return count == 0 ? 0.0 : (double) sum / count;
+    }
     
 
     public static void main(String[] args) {
@@ -249,6 +285,32 @@ public class Reviews {
         Check.eq("нет отзывов:rating",rests[2].rating(new Review[0]),0.0);
         Check.eq("нет отзывов:reviewsCount",rests[2].reviewsCount(new Review[0]),0);
         bench();
+        System.out.println("---Исключения---");
+        Check.fails("Review: 0 звёзд", () -> new Review(0, 0));
+        Check.fails("Review: 6 звёзд", () -> new Review(0, 6));
+        Check.fails("Review: ресторан -1", () -> new Review(-1, 3));
+        Check.fails("medianRatingFast({6})", () -> medianRatingFast(new int[]{6}));
+        Check.fails("medianRatingFast({0,5})", () -> medianRatingFast(new int[]{0,5}));
+        try {
+            Review zxc = new Review(2, 10);
+        }
+        catch (IllegalArgumentException e) {
+            System.out.println("<<Ошибка:IllegalArgumentException>>");
+            System.out.println(e.getMessage());
+        }
+        System.out.println("--- Строки ---");
+        Review pr = parseReview("2;5");
+        Check.eq("parseReview(\"2;5\").restaurantId", pr.restaurantId, 2);
+        Check.eq("parseReview(\"2;5\").stars", pr.stars, 5);
+        Check.fails("parseReview(\"2\")", () -> parseReview("2"));
+        Check.fails("parseReview(\"2;пять\")", () -> parseReview("2;пять"));
+        Check.fails("parseReview(\"2;7\")", () -> parseReview("2;7"));
+
+        String[] textReviews = {"2;5", "2;3", "1;4", "2;x", "2;7"};
+        Check.eq("averageFromText(textReviews, 2)", averageFromText(textReviews, 2), 4.0);
+        Check.eq("averageFromText(textReviews, 0)", averageFromText(textReviews, 0), 0.0);
+    
+
 
 
 
